@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$code": {
+        "config": { ".read": true, ".write": true },
+        "base": { ".read": true, ".write": true },
+        "manual": { ".read": true, ".write": true },
+        "pins": {
+          ".read": false,
+          "$nation": { ".write": "!data.exists()" }
+        },
+        "joined": {
+          ".read": true,
+          "$nation": { ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()" }
+        },
+        "answers": {
+          ".read": true,
+          "$round": {
+            "$nation": { ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()" }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "$room": {
+        ".validate": "$room.length <= 16",
+        "hostpin": {
+          ".read": false,
+          ".write": "!data.exists()",
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 20"
+        },
+        "live": {
+          ".write": "newData.child('pin').val() === root.child('verdict').child($room).child('hostpin').val()",
+          "s": { ".read": true }
+        },
+        "players": {
+          ".read": true,
+          "$pid": {
+            ".write": true,
+            ".validate": "$pid.length <= 40 && newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length <= 30"
+          }
+        }
+      }
+    }
+  }
+}
