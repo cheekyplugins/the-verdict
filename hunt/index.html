@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bias Detectives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Port Verity Bias Bureau; cheeky seaside detective agency.
+   IDEA: case files, evidence cards and a big-screen ops room.
+   PICTURE: team colours, Brian the seagull, evidence photos.
+   COLOUR and TYPE: sea navy, rock pink, sunshine yellow, paper white; Anton + Atkinson Hyperlegible.
+   LAYOUT: phones get one calm column; the big screen gets huge type. */
+:root{--sea:#0d2b45;--sea2:#16406a;--pink:#ff3d7f;--sun:#ffd23f;--paper:#fffdf8;--ink:#14202c;--red:#e10600;--mint:#2bb673;--soft:#5b6b7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--sea);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hd{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02;letter-spacing:.01em}
+.go{display:block;width:100%;background:var(--pink);color:#fff;border:0;border-radius:14px;padding:15px;font-size:19px;font-weight:700;min-height:54px;margin-top:10px}
+.go.alt{background:var(--sea)}.go.ghost{background:#fff;color:var(--ink);border:3px solid var(--ink)}.go:disabled{opacity:.4}
+.go:focus-visible,.opt:focus-visible,.tabs button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.pin{width:100%;padding:13px;border:3px solid var(--ink);border-radius:12px;font-size:18px;background:#fff}
+label{display:block;font-weight:700;margin:12px 0 6px}
+.info{background:#eef4f9;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}
+.err{background:#ffe3e3}
+/* phone */
+#ph{max-width:560px;margin:0 auto;min-height:100vh;background:var(--paper);display:flex;flex-direction:column}
+.top{background:var(--sea);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3}
+.top .hd{font-size:24px;flex:1}
+.chip{background:var(--sun);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.tabs{display:flex;background:var(--sea2)}
+.tabs button{flex:1;background:none;border:0;color:#cfe0ef;padding:12px 6px;font-weight:700;min-height:46px}
+.tabs button.on{color:#fff;box-shadow:inset 0 -4px 0 var(--pink)}
+.body{padding:16px 16px 40px;flex:1}
+.body h3{font-size:30px;margin:4px 0 10px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:13px 15px;margin:0 0 9px;font-size:17px;font-weight:700;min-height:52px;color:var(--ink)}
+.opt.sel{background:var(--sun);box-shadow:4px 4px 0 var(--ink)}.opt.ok{background:#d8ffe8;border-color:var(--mint)}.opt.no{background:#ffe3e3}
+.mcard{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;margin:0 0 10px;width:100%;text-align:left;color:var(--ink)}
+.mcard b{display:block;font-size:17px}.mcard small{color:var(--soft)}
+.st{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:3px solid var(--ink);background:#fff}
+.st.sent{background:var(--sun)}.st.ok{background:var(--mint);color:#fff;border-color:var(--mint)}.st.star{background:var(--pink);color:#fff;border-color:var(--pink)}.st.no{background:#ffe3e3}
+.teamscreen{border-radius:22px;color:#fff;padding:26px 20px;text-align:center;margin-bottom:14px}
+.teamscreen .hd{font-size:40px}
+.members{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.members span{background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-weight:700}
+.shot{width:100%;border-radius:12px;border:3px solid var(--ink);display:block;margin:10px 0}
+.res{border:3px solid var(--ink);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.timer-s{font-family:Anton,sans-serif;font-size:20px}
+.wait{text-align:center;padding:30px 6px}
+.gitem{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px;margin:0 0 14px}
+.gitem .tn{font-weight:700;border-radius:999px;color:#fff;padding:3px 10px;display:inline-block;font-size:14px}
+.receipt{background:#fff;font-family:'Courier New',monospace;font-size:14px;padding:18px;border-top:8px dotted var(--sea);border-bottom:8px dotted var(--sea);white-space:pre-wrap}
+/* host */
+#host{min-height:100vh;display:flex;flex-direction:column;background:var(--paper)}
+.hbar{background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
+.hbar .hd{font-size:22px;margin-right:10px}
+.hbar button,.hbar select{background:#24507d;color:#fff;border:0;border-radius:9px;padding:9px 13px;min-height:40px;font-weight:700}
+.hbar button.on{background:var(--pink)}.hbar .sp{flex:1}
+.hbar .badge{background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.hmain{flex:1;padding:clamp(18px,3vw,44px);display:flex;flex-direction:column}
+.big{font-family:Anton,sans-serif;text-transform:uppercase;font-size:clamp(40px,6vw,96px);line-height:1;margin:0 0 18px}
+.lead{font-size:clamp(20px,2.2vw,32px);max-width:1100px}
+.hlist{font-size:clamp(20px,2.2vw,32px);line-height:1.4;padding-left:1.2em}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}
+#qr{background:#fff;padding:16px;border-radius:20px;display:inline-block;border:5px solid var(--ink)}#qr img,#qr canvas{width:min(34vw,380px)!important;height:auto!important}
+.url{font-weight:700;font-size:clamp(16px,1.6vw,22px);word-break:break-all;margin-top:10px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.names span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tcard{border-radius:20px;color:#fff;padding:18px 20px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.tcard .hd{font-size:30px}.tcard div{font-size:18px;margin-top:6px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tcard{animation:none}}
+.clock{font-family:Anton,sans-serif;font-size:clamp(70px,12vw,200px);line-height:1;color:var(--pink)}
+.grid{border-collapse:collapse;width:100%;font-size:16px;margin-top:16px}
+.grid th,.grid td{border-bottom:2px solid #e3e8ee;padding:8px 6px;text-align:center}
+.grid th:first-child,.grid td:first-child{text-align:left}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+.dot.sent{background:var(--sun)}.dot.ok{background:var(--mint);border-color:var(--mint)}.dot.star{background:var(--pink);border-color:var(--pink)}.dot.no{background:#ffbcbc}
+.rev{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:30px;align-items:start}
+.rev img{width:100%;max-height:68vh;object-fit:contain;background:#111;border-radius:14px}
+.rbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.rbtn button{flex:1;min-width:140px}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.notes button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700}
+.board{list-style:none;padding:0;margin:0}
+.board li{display:grid;grid-template-columns:50px minmax(0,1fr) 90px;gap:14px;align-items:center;font-size:clamp(20px,2vw,30px);font-weight:700;margin:10px 0}
+.board .bar{height:38px;border-radius:10px;min-width:6px}
+.gal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px;flex:1;align-items:center}
+.gal img{width:100%;max-height:70vh;object-fit:contain;border-radius:16px;background:#111}
+.gal .q{font-size:clamp(18px,1.8vw,26px)}
+.card6{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+.ecard{border:2px dashed #999;padding:22px;height:148mm;display:flex;flex-direction:column;gap:10px;break-inside:avoid;background:#fff}
+.ecard .w{font-family:Anton,sans-serif;font-size:64px;letter-spacing:.06em;color:var(--pink);line-height:1}
+.ecard .qr img,.ecard .qr canvas{width:150px!important;height:150px!important}
+@media print{body{background:#fff}.noprint{display:none!important}.ecard{border:1px dashed #999}#host{background:#fff}}
+.ov{position:fixed;inset:0;background:rgba(13,43,69,.94);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.ov .box{background:var(--paper);border-radius:22px;padding:28px;max-width:560px;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import {SORT_QS, TEAM_NAMES, TEAM_COLOURS, FRIS, POINTS} from './content.js';
+{
+let initializeApp, getDatabase, ref, set, onValue, get;
+try {
+  const load = Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'), import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
+  const [A, D] = await Promise.race([load, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))]);
+  ({initializeApp} = A); ({getDatabase, ref, set, onValue, get} = D);
+} catch(e) {}
+const FB = { apiKey:"AIzaSyDuT9i-W6-0iT1QNfmWsDhpQau_beaQTDk", authDomain:"aurelia-assembly.firebaseapp.com", databaseURL:"https://aurelia-assembly-default-rtdb.europe-west1.firebasedatabase.app", projectId:"aurelia-assembly", storageBucket:"aurelia-assembly.firebasestorage.app", messagingSenderId:"865688064877", appId:"1:865688064877:web:7e16dd26a28539abc80064" };
+let db = null; try { db = initializeApp ? getDatabase(initializeApp(FB)) : null; } catch(e) { db = null; }
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k,d){ try{ const v = localStorage.getItem("bd-"+k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{ localStorage.setItem("bd-"+k, JSON.stringify(v)); }catch(e){} } };
+const clean = s => String(s||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,16);
+const SITE = location.origin + location.pathname;
+const params = new URLSearchParams(location.search);
+let sess = clean(params.get("s")) || clean(store.get("sess",""));
+const urlCode = clean(params.get("code"));
+const P = p => `hunt/${sess}/${p}`;
+let offset = 0; if (db) onValue(ref(db, ".info/serverTimeOffset"), s => { offset = Number(s.val()) || 0; });
+const now = () => Date.now() + offset;
+let pid = store.get("pid",""); if (!pid) { pid = "p" + Math.random().toString(36).slice(2,11) + Date.now().toString(36); store.set("pid", pid); }
+const FRI = id => FRIS.find(f => f.id === id) || FRIS[0];
+const mm = ms => { const t = Math.max(0, Math.round(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; };
+function gull(w){ return `<svg viewBox="0 0 170 140" width="${w}" aria-label="Brian the seagull"><ellipse cx="88" cy="134" rx="44" ry="5" fill="rgba(0,0,0,.2)"/><path d="M76 112 L72 131 M100 112 L104 131" stroke="#f08a24" stroke-width="6" stroke-linecap="round"/><path d="M120 92 L164 100 L124 112Z" fill="#1b2733"/><ellipse cx="90" cy="88" rx="48" ry="30" fill="#fff" stroke="#1b2733" stroke-width="4"/><path d="M62 80 Q94 64 132 90 Q108 110 68 102Z" fill="#9aa7b2" stroke="#1b2733" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="52" r="26" fill="#fff" stroke="#1b2733" stroke-width="4"/><path d="M36 52 L6 60 L36 66Z" fill="#ffc21a" stroke="#1b2733" stroke-width="4" stroke-linejoin="round"/><circle cx="31" cy="62" r="3.5" fill="#e10600"/><circle cx="54" cy="47" r="5" fill="#1b2733"/><path d="M44 36 L64 42" stroke="#1b2733" stroke-width="4" stroke-linecap="round"/></svg>`; }
+const safeColour = c => /^#[0-9a-f]{6}$/i.test(String(c)) ? c : "#1b2733";
+
+/* scoring shared by host and phones */
+function teamScore(tid, review, codes, fri){
+  let s = 0, stars = 0;
+  Object.values(review?.[tid] || {}).forEach(r => { if (r && r.s==="ok") s += POINTS.ok; if (r && r.s==="star") { s += POINTS.star; stars++; } });
+  const cards = FRI(fri).cards;
+  Object.entries(codes?.[tid] || {}).forEach(([w, c]) => { const card = cards.find(x => x.w===w); if (card && c) { s += POINTS.cardFound; if (Number(c.a)===card.c) s += POINTS.cardRight; } });
+  return {s, stars};
+}
+async function compress(file){
+  let src, w, h;
+  try { src = await createImageBitmap(file, {imageOrientation:"from-image"}); w = src.width; h = src.height; }
+  catch(e) { src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); w = src.naturalWidth; h = src.naturalHeight; }
+  const sc = Math.min(1, 1000/Math.max(w,h)), c = document.createElement("canvas");
+  c.width = Math.round(w*sc); c.height = Math.round(h*sc); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  let q = .62, out = c.toDataURL("image/jpeg", q);
+  while (out.length > 420000 && q > .25) { q -= .12; out = c.toDataURL("image/jpeg", q); }
+  return out;
+}
+const imgCache = {};
+async function loadImg(key){ if (imgCache[key]) return imgCache[key]; if (!db) return null; try { const s = await get(ref(db, P("img/"+key))); const v = s.val(); if (typeof v==="string" && v.startsWith("data:image/")) { imgCache[key] = v; return v; } } catch(e){} return null; }
+
+const mode = location.hash.replace("#","");
+if (mode==="host") HostGate(); else if (mode==="cards") Cards(); else Phone();
+
+/* =================================== PHONE =================================== */
+function Phone(){
+  if (urlCode) store.set("pendingCode", urlCode);
+  if (!sess) {
+    $("#app").innerHTML = `<div id="ph"><div class="top"><span class="hd">Bias Detectives</span></div><div class="body"><div style="text-align:center">${gull(140)}</div>
+      <h3 class="hd">Which session?</h3><p>Scan the QR code on the big screen, or type the session code.</p>
+      <input class="pin" id="s0" maxlength="16" placeholder="e.g. BI1A" autocapitalize="characters"><button class="go" id="s1">Join</button>
+      ${urlCode?`<div class="info">You scanned evidence card <b>${esc(urlCode)}</b>. Join your session first and it'll be waiting for you.</div>`:""}
+      <p style="font-size:14px;color:var(--soft);margin-top:30px">Teacher? Add <b>#host</b> to the end of this address.</p></div></div>`;
+    $("#s1").onclick = () => { const r = clean($("#s0").value); if (r) location.href = `${SITE}?s=${encodeURIComponent(r)}`; };
+    return;
+  }
+  store.set("sess", sess);
+  let me = store.get("me", null);               // {name, ans}
+  let S = null, teams = {}, myTid = null, subs = {}, review = {}, codes = {}, tab = "missions", openM = null, draft = {}, allSubs = {}, allReview = {};
+  const unsubs = [];
+  if (db) {
+    onValue(ref(db, P("state/s")), s => { const v = s.val(); S = v && typeof v==="object" ? v : null; listenTeams(); draw(); });
+    onValue(ref(db, P("players/"+pid)), s => { const v = s.val(); if (!v && me) set(ref(db, P("players/"+pid)), {name: me.name, ans: me.ans, at: now()}).catch(()=>{}); });
+  }
+  let teamFri = null;
+  function listenTeams(){
+    const fri = S?.fri || "f1"; if (fri === teamFri || !db) return; teamFri = fri;
+    unsubs.splice(0).forEach(u => u());
+    unsubs.push(onValue(ref(db, P("teams/"+fri+"/v")), s => { teams = s.val() || {}; const t = Object.entries(teams).find(([k,v]) => Array.isArray(v.members) && v.members.includes(pid)); const nt = t ? t[0] : null; if (nt !== myTid) { myTid = nt; listenTeam(); } draw(); }));
+    unsubs.push(onValue(ref(db, P("subs")), s => { allSubs = s.val() || {}; subs = myTid ? (allSubs[myTid] || {}) : {}; draw(); }));
+  }
+  const teamUnsubs = [];
+  function listenTeam(){
+    teamUnsubs.splice(0).forEach(u => u());
+    if (!myTid || !db) return;
+    subs = allSubs[myTid] || {};
+    teamUnsubs.push(onValue(ref(db, P("review/"+myTid+"/v")), s => { review = {[myTid]: s.val() || {}}; draw(); }));
+    teamUnsubs.push(onValue(ref(db, P("codes/"+myTid)), s => { codes = {[myTid]: s.val() || {}}; draw(); }));
+  }
+  let galleryListening = false;
+  function listenGallery(){
+    if (galleryListening || !db) return; galleryListening = true;
+    Object.keys(teams).forEach(tid => onValue(ref(db, P("review/"+tid+"/v")), s => { allReview[tid] = s.val() || {}; if (tab==="gallery") draw(); }));
+  }
+  setInterval(() => { const t = $("#tleft"); if (t && S?.endsAt) t.textContent = mm(S.endsAt - now()); }, 1000);
+
+  function draw(){
+    const root = $("#app");
+    if (!me) return joinForm(root);
+    const fri = FRI(S?.fri), phase = S?.phase || "join", team = myTid ? teams[myTid] : null;
+    const sc = myTid ? teamScore(myTid, review, codes, fri.id).s : 0;
+    const huntOpen = phase==="hunt" || (phase==="return" && S?.endsAt && now() < S.endsAt + 3*60e3);
+    let tabs = [];
+    if (team && ["brief","hunt","return"].includes(phase)) tabs = [["missions","Missions"],["cards","Evidence cards"],["file","Case file"]];
+    if (team && ["gallery","debrief"].includes(phase)) tabs = [["gallery","Class gallery"],["file","Case file"],["missions","Our missions"]];
+    if (tabs.length && !tabs.some(t => t[0]===tab)) tab = tabs[0][0];
+    let h = `<div id="ph"><div class="top"><span class="hd">Bias Detectives</span>${team?`<span class="chip" style="background:${safeColour(team.colour)};color:#fff">${esc(team.name)} · ${sc}</span>`:`<span class="chip">${esc(me.name)}</span>`}</div>`;
+    if (tabs.length) h += `<div class="tabs">${tabs.map(([k,l]) => `<button data-t="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>`;
+    h += `<div class="body">`;
+    if (!team) {
+      h += `<div class="wait">${gull(150)}<h3 class="hd">You're in, ${esc(me.name)}</h3><p>Waiting for the teacher to make the teams. Eyes on the big screen.</p></div>`;
+    } else if (phase==="teams" || phase==="join") {
+      h += teamScreen(team) + `<p style="text-align:center"><b>Find your team!</b> Hold your phone up: everyone in your team has this colour.</p>`;
+    } else if (phase==="brief") {
+      h += teamScreen(team) + `<div class="info"><b>${esc(fri.name)}</b><br>${esc(fri.intro)}</div><p>Listen to the briefing. Missions unlock when the hunt starts.</p>`;
+    } else {
+      if (S?.endsAt && ["hunt","return"].includes(phase)) h += `<div class="info" style="display:flex;justify-content:space-between;align-items:center"><span>${huntOpen && phase==="hunt" ? "Time left" : "Time's up! Head back now."}</span><span class="timer-s" id="tleft">${mm(S.endsAt - now())}</span></div>`;
+      if (tab==="missions") h += openM ? missionView(fri, openM, huntOpen) : missionList(fri, huntOpen);
+      if (tab==="cards") h += cardsView(fri, huntOpen);
+      if (tab==="file") h += fileView(fri, team, sc);
+      if (tab==="gallery") { listenGallery(); h += galleryView(fri); }
+    }
+    root.innerHTML = h + `</div></div>`;
+    bind(fri, huntOpen);
+  }
+  function teamScreen(team){
+    const names = (team.members||[]).map(id => id===pid ? "You" : (team.names?.[id] || "")).filter(Boolean);
+    return `<div class="teamscreen" style="background:${safeColour(team.colour)}"><div style="font-weight:700;opacity:.85">Your team</div><div class="hd">${esc(team.name)}</div><div class="members">${names.map(n=>`<span>${esc(n)}</span>`).join("")}</div></div>`;
+  }
+  function joinForm(root){
+    const d = draft.join || (draft.join = {name:"", ans:[null,null,null]});
+    root.innerHTML = `<div id="ph"><div class="top"><span class="hd">Bias Detectives</span><span class="chip">${esc(sess)}</span></div><div class="body">
+      <h3 class="hd">Welcome, detective</h3><p>Three quick questions and we'll put you in a team. There are no wrong answers.</p>
+      <label for="nm">Your first name</label><input class="pin" id="nm" maxlength="20" value="${esc(d.name)}" placeholder="So your team can find you">
+      ${SORT_QS.map((q,qi) => `<label>${esc(q.q)}</label>${q.opts.map((o,oi) => `<button class="opt ${d.ans[qi]===oi?"sel":""}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join("")}`).join("")}
+      <button class="go" id="jn" ${d.name.trim() && d.ans.every(a=>a!=null)?"":"disabled"}>I'm in</button></div></div>`;
+    $("#nm").oninput = e => { d.name = e.target.value; $("#jn").disabled = !(d.name.trim() && d.ans.every(a=>a!=null)); };
+    root.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { d.ans[+b.dataset.q] = +b.dataset.o; joinForm(root); });
+    $("#jn").onclick = () => { me = {name: d.name.trim().slice(0,20), ans: d.ans}; store.set("me", me); if (db) set(ref(db, P("players/"+pid)), {name: me.name, ans: me.ans, at: now()}).catch(()=>{}); draw(); };
+  }
+  function status(m){ const r = review[myTid]?.[m], s = subs[m]; if (r && s && Number(r.at) >= Number(s.at||0)) return r.s; return s ? "sent" : ""; }
+  const stIcon = {"":"", sent:"…", ok:"✓", star:"★", no:"✗"};
+  function missionList(fri, open){
+    const pending = store.get("pendingCode","");
+    return `${pending?`<div class="info">Evidence card <b>${esc(pending)}</b> scanned. Open <b>Evidence cards</b> to unlock it.</div>`:""}
+      <p>${esc(fri.intro)}</p>${!open?`<div class="info">The hunt is closed. You can still look back at your missions.</div>`:""}
+      ${fri.missions.map(m => { const s = status(m.id); return `<button class="mcard" data-m="${m.id}"><span class="st ${s}">${stIcon[s]}</span><span><b>${esc(m.t)}</b><small>${s==="ok"?"Approved: "+POINTS.ok+" pts":s==="star"?"Gazette pick! "+POINTS.star+" pts":s==="no"?"Not quite: tap to see why":s==="sent"?"Sent, waiting for the judge":m.photo===false?"No photo needed":"Photo + 2 short answers"}</small></span></button>`; }).join("")}
+      <p style="font-size:14px;color:var(--soft)">Rules: photograph things, not people. Don't go into classrooms or offices. Stay together.</p>`;
+  }
+  function missionView(fri, mid, open){
+    const m = fri.missions.find(x => x.id===mid), s = subs[mid], r = review[myTid]?.[mid], st = status(mid);
+    const d = draft[mid] || (draft[mid] = {f: s?.f ? [...s.f] : m.f.map(()=>""), img: null});
+    const key = `${myTid}_${mid}`;
+    let h = `<button class="go ghost" id="back" style="margin:0 0 12px">← All missions</button><h3 class="hd">${esc(m.t)}</h3><p>${esc(m.brief)}</p><div class="info"><b>Hint:</b> ${esc(m.hint)}</div>`;
+    if (st==="no" && r?.note) h += `<div class="info err"><b>The judge says:</b> ${esc(r.note)}. Try again!</div>`;
+    if (st==="ok" || st==="star") h += `<div class="res"><b>${st==="star"?"★ Gazette pick!":"✓ Approved"}</b> ${st==="star"?POINTS.star:POINTS.ok} points.${s?.by?` Sent by ${esc(s.by)}.`:""}</div>`;
+    if (m.photo !== false) h += `<div id="prev">${d.img?`<img class="shot" src="${d.img}" alt="Your photo">`:s?.img?`<div class="info">Photo sent. Loading…</div>`:""}</div>${open && st!=="ok" && st!=="star" ? `<label class="go alt" style="text-align:center" for="ph-in">${d.img||s?.img?"Retake photo":"Take a photo"}</label><input id="ph-in" type="file" accept="image/*" capture="environment" hidden>` : ""}`;
+    h += m.f.map((l,i) => `<label for="f${i}">${esc(l)}</label><textarea class="pin" id="f${i}" rows="2" maxlength="200" ${open && st!=="ok" && st!=="star"?"":"disabled"}>${esc(d.f[i])}</textarea>`).join("");
+    if (open && st!=="ok" && st!=="star") h += `<button class="go" id="send">${s?"Send again":"Send to the judge"}</button><div id="msg"></div>`;
+    if (m.photo !== false && s?.img && !d.img) loadImg(key).then(u => { const p = $("#prev"); if (u && p && openM===mid) p.innerHTML = `<img class="shot" src="${u}" alt="Your team's photo">`; });
+    return h;
+  }
+  function cardsView(fri, open){
+    const mine = codes[myTid] || {}, pending = store.get("pendingCode","");
+    let h = `<h3 class="hd">Evidence cards</h3><p>Your teacher has hidden ${fri.cards.length} evidence cards around the building. Find one, type its code word (or scan its QR code) and answer the question. ${POINTS.cardFound} points for finding it, ${POINTS.cardRight} more for the right answer.</p>`;
+    if (open) h += `<div style="display:flex;gap:8px"><input class="pin" id="cw" maxlength="16" placeholder="Code word" value="${esc(pending)}" autocapitalize="characters"><button class="go" id="cgo" style="width:auto;margin:0;padding:0 18px">Unlock</button></div><div id="cmsg"></div>`;
+    fri.cards.forEach(c => { const got = mine[c.w]; if (!got) { h += `<div class="mcard" style="opacity:.6"><span class="st">?</span><span><b>Card not found yet</b></span></div>`; return; }
+      const answered = typeof got.a === "number";
+      h += `<div class="res"><div class="hd" style="font-size:22px;color:var(--pink)">${esc(c.w)} · ${esc(c.t)}</div><p>${esc(c.story)}</p><p><b>${esc(c.q)}</b></p>${c.opts.map((o,i) => `<button class="opt ${answered ? (i===c.c?"ok":i===got.a?"no":"") : ""}" data-card="${c.w}" data-a="${i}" ${answered?"disabled":""}>${esc(o)}</button>`).join("")}${answered?`<div class="info">${got.a===c.c?"Correct! ":"Not quite. "}${esc(c.why)}</div>`:""}</div>`; });
+    return h;
+  }
+  function fileText(fri, team, sc){
+    const L = [`PORT VERITY BIAS BUREAU`, `Case file: ${fri.name}`, `Team: ${team.name}`, `Detectives: ${(team.members||[]).map(id => id===pid ? me.name : team.names?.[id]).filter(Boolean).join(", ")}`, `Score: ${sc} points`, "--------------------------------"];
+    fri.missions.forEach(m => { const s = subs[m.id]; if (!s) return; const st = status(m.id); L.push(`* ${m.t} [${st==="star"?"GAZETTE PICK":st==="ok"?"APPROVED":st==="no"?"NOT QUITE":"SENT"}]`); m.f.forEach((l,i) => L.push(`  ${l} ${s.f?.[i]||""}`)); });
+    const mine = codes[myTid] || {};
+    fri.cards.forEach(c => { const g = mine[c.w]; if (g) L.push(`* Evidence card ${c.w}: ${typeof g.a==="number" ? (g.a===c.c?"right":"wrong") : "found"}`); });
+    L.push("--------------------------------", "For your portfolio (LO6):", ...fri.portfolio.map((p,i) => `${i+1}. ${p}`), "Screenshot this or paste it into your portfolio appendix.");
+    return L.join("\n");
+  }
+  function fileView(fri, team, sc){
+    return `<h3 class="hd">Case file</h3><p>Your team's evidence. Each of you should keep a copy for your portfolio appendix.</p><div class="receipt" id="rcpt"></div><button class="go alt" id="cp">Copy as text</button><div id="cpmsg"></div>`;
+  }
+  function galleryView(fri){
+    const items = [];
+    Object.entries(teams).forEach(([tid, t]) => fri.missions.forEach(m => { const r = allReview[tid]?.[m.id], s = allSubs[tid]?.[m.id]; if (s && r && (r.s==="star" || r.s==="ok")) items.push({tid, t, m, s, r}); }));
+    items.sort((a,b) => (b.r.s==="star") - (a.r.s==="star"));
+    if (!items.length) return `<div class="wait">${gull(130)}<p>No approved photos yet. The judge is busy.</p></div>`;
+    return `<h3 class="hd">Class gallery</h3><p>Everything the class found today. ★ = Gazette pick.</p>` + items.map(x => `<div class="gitem"><span class="tn" style="background:${safeColour(x.t.colour)}">${esc(x.t.name)}</span> <b>${x.r.s==="star"?"★ ":""}${esc(x.m.t)}</b>${x.s.img?`<img class="shot" data-img="${esc(x.tid+"_"+x.m.id)}" alt="${esc(x.m.t)}">`:""}${x.m.f.map((l,i) => x.s.f?.[i] ? `<div><small>${esc(l)}</small><br>${esc(x.s.f[i])}</div>` : "").join("")}</div>`).join("");
+  }
+  function bind(fri, open){
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; openM = null; draw(); });
+    document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { openM = b.dataset.m; draw(); window.scrollTo(0,0); });
+    const back = $("#back"); if (back) back.onclick = () => { openM = null; draw(); };
+    if (openM) {
+      const d = draft[openM];
+      document.querySelectorAll("textarea[id^=f]").forEach((t,i) => t.oninput = () => { d.f[i] = t.value; });
+      const pin = $("#ph-in"); if (pin) pin.onchange = async () => { const f = pin.files[0]; if (!f) return; $("#prev").innerHTML = `<div class="info">Shrinking photo…</div>`; try { d.img = await compress(f); } catch(e) { d.img = null; $("#prev").innerHTML = `<div class="info err">Couldn't read that photo. Try again.</div>`; return; } draw(); };
+      const send = $("#send"); if (send) send.onclick = async () => {
+        const m = fri.missions.find(x => x.id===openM), msg = t => { $("#msg").innerHTML = `<div class="info ${t.err?"err":""}">${esc(t.m)}</div>`; };
+        const hasImg = d.img || subs[openM]?.img;
+        if (m.photo !== false && !hasImg) return msg({m:"Take a photo first.", err:1});
+        if (d.f.some(x => !x.trim())) return msg({m:"Answer both questions: that's where the points are.", err:1});
+        if (!db) return msg({m:"No connection. Try again in a moment.", err:1});
+        send.disabled = true; msg({m:"Sending…"});
+        try {
+          if (d.img) { await set(ref(db, P(`img/${myTid}_${openM}`)), d.img); imgCache[`${myTid}_${openM}`] = d.img; }
+          await set(ref(db, P(`subs/${myTid}/${openM}`)), {f: d.f.map(x => x.trim().slice(0,200)), img: !!hasImg, by: me.name, at: now()});
+          d.img = null; openM = null; draw();
+        } catch(e) { send.disabled = false; msg({m:"Didn't send (weak signal?). Try again.", err:1}); }
+      };
+    }
+    const cgo = $("#cgo"); if (cgo) cgo.onclick = async () => {
+      const w = clean($("#cw").value), card = fri.cards.find(c => c.w===w), cm = $("#cmsg");
+      if (!card) { cm.innerHTML = `<div class="info err">That's not a code for today's hunt. Check the spelling.</div>`; return; }
+      if (codes[myTid]?.[w]) { store.set("pendingCode",""); cm.innerHTML = `<div class="info">Already unlocked. Scroll down.</div>`; return; }
+      try { await set(ref(db, P(`codes/${myTid}/${w}`)), {by: me.name, at: now()}); store.set("pendingCode",""); } catch(e) { cm.innerHTML = `<div class="info err">Didn't send. Try again.</div>`; }
+    };
+    document.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => { const w = b.dataset.card, cur = codes[myTid]?.[w]; if (!cur || typeof cur.a==="number") return; try { await set(ref(db, P(`codes/${myTid}/${w}`)), {...cur, a: +b.dataset.a, ab: me.name}); } catch(e){} });
+    const rc = $("#rcpt"); if (rc) { const team = teams[myTid]; rc.textContent = fileText(fri, team, teamScore(myTid, review, codes, fri.id).s); $("#cp").onclick = () => { try { navigator.clipboard.writeText(rc.textContent).then(() => $("#cpmsg").innerHTML = `<div class="info">Copied. Paste it in your team chat or portfolio.</div>`, () => $("#cpmsg").innerHTML = `<div class="info">Couldn't copy. Take a screenshot instead.</div>`); } catch(e){} }; }
+    document.querySelectorAll("img[data-img]").forEach(im => loadImg(im.dataset.img).then(u => { if (u) im.src = u; }));
+  }
+  draw();
+}
+
+/* =================================== HOST =================================== */
+function HostGate(){
+  let pin = store.get("hpin","");
+  if (sess && pin && db) return Host(pin);
+  $("#app").innerHTML = `<div class="ov"><div class="box"><h2 class="hd" style="font-size:40px;margin:0 0 8px">Bias Detectives · Teacher</h2>
+    <p>Pick a <b>session code</b> for this class group (e.g. <b>BI1A</b>) and a <b>teacher PIN</b>. Use the same code and PIN on all three Fridays; teams are re-mixed each Friday.</p>
+    <label for="g1">Session code</label><input class="pin" id="g1" maxlength="16" value="${esc(sess)}" placeholder="e.g. BI1A">
+    <label for="g2">Teacher PIN (4–20 characters, not a real password)</label><input class="pin" id="g2" type="password" maxlength="20">
+    <button class="go" id="g3">Start</button><div id="gm"></div>
+    <p style="font-size:14px;margin-top:16px"><a href="${SITE}#cards" target="_blank" rel="noopener">Print the evidence cards</a> (no PIN needed)</p></div></div>`;
+  const msg = t => $("#gm").innerHTML = `<div class="info err">${esc(t)}</div>`;
+  $("#g3").onclick = async () => {
+    const s = clean($("#g1").value), p = $("#g2").value.trim();
+    if (!s) return msg("Give the session a code."); if (p.length < 4) return msg("PIN needs at least 4 characters."); if (!db) return msg("Can't reach the database. Check the internet.");
+    sess = s;
+    try { await set(ref(db, P("hostpin")), p); } catch(e) {}
+    try { await set(ref(db, P("state")), {pin: p, s: {fri: "f1", phase: "join", endsAt: 0, at: now()}}); store.set("sess", s); store.set("hpin", p); Host(p); }
+    catch(e) { msg("That session code exists with a different PIN. Use the right PIN or a new code."); }
+  };
+}
+
+function Host(pin){
+  const VIEWS = [["join","1 Join"],["teams","2 Teams"],["brief","3 Briefing"],["live","4 Hunt"],["review","Review"],["gallery","5 Gallery"],["scores","Scores"],["debrief","6 Debrief"]];
+  const PHASE_OF = {join:"join", teams:"teams", brief:"brief", gallery:"gallery", debrief:"debrief"};
+  let view = store.get("hview","join"), S = {fri:"f1", phase:"join", endsAt:0};
+  let players = {}, teamsBy = {}, subs = {}, codes = {}, review = {}, revQ = 0, galI = 0, galFilter = "all", briefI = 0, nTeams = null;
+  const revListen = {};
+  $("#app").innerHTML = `<div id="host"><div class="hbar noprint" id="hb"></div><main class="hmain" id="hm"></main></div><div id="ovl"></div>`;
+  onValue(ref(db, P("state/s")), s => { const v = s.val(); if (v) { S = v; } drawBar(); render(); });
+  onValue(ref(db, P("players")), s => { players = s.val() || {}; if (["join","teams"].includes(view)) render(); drawBar(); });
+  FRIS.forEach(f => onValue(ref(db, P("teams/"+f.id+"/v")), s => { teamsBy[f.id] = s.val() || {}; Object.keys(teamsBy[f.id]).forEach(listenReview); render(); }));
+  onValue(ref(db, P("subs")), s => { subs = s.val() || {}; drawBar(); if (["live","review","gallery","scores"].includes(view)) render(); });
+  onValue(ref(db, P("codes")), s => { codes = s.val() || {}; if (["live","scores"].includes(view)) render(); });
+  function listenReview(tid){ if (revListen[tid]) return; revListen[tid] = 1; onValue(ref(db, P("review/"+tid+"/v")), s => { review[tid] = s.val() || {}; drawBar(); if (["live","review","gallery","scores"].includes(view)) render(); }); }
+  const T = () => teamsBy[S.fri] || {};
+  const fri = () => FRI(S.fri);
+  const pushState = patch => { S = {...S, ...patch, at: now()}; return set(ref(db, P("state")), {pin, s: S}).catch(() => alertBox("Couldn't update the phones. Check the internet.")); };
+  function alertBox(t){ $("#ovl").innerHTML = `<div class="ov" id="ox"><div class="box"><p>${esc(t)}</p><button class="go" id="okx">OK</button></div></div>`; $("#okx").onclick = () => $("#ovl").innerHTML = ""; }
+  function confirmBox(t, yes){ $("#ovl").innerHTML = `<div class="ov"><div class="box"><p>${esc(t)}</p><button class="go" id="cy">Yes, do it</button><button class="go ghost" id="cn">Cancel</button></div></div>`; $("#cy").onclick = () => { $("#ovl").innerHTML = ""; yes(); }; $("#cn").onclick = () => $("#ovl").innerHTML = ""; }
+  function pending(){ const out = []; Object.entries(T()).forEach(([tid]) => Object.entries(subs[tid]||{}).forEach(([m, s]) => { const r = review[tid]?.[m]; if (!r || Number(r.at) < Number(s.at||0)) out.push({tid, m, s}); })); return out.sort((a,b) => (a.s.at||0) - (b.s.at||0)); }
+  function drawBar(){
+    const pn = pending().length;
+    $("#hb").innerHTML = `<span class="hd">Bias Detectives</span><select id="fsel" aria-label="Friday">${FRIS.map(f => `<option value="${f.id}" ${f.id===S.fri?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+      ${VIEWS.map(([k,l]) => `<button data-v="${k}" class="${view===k?"on":""}">${l}${k==="review"&&pn?`<span class="badge">${pn}</span>`:""}</button>`).join("")}
+      <span class="sp"></span><span style="font-size:14px">Session <b>${esc(sess)}</b> · ${Object.keys(players).length} joined · phones: ${esc(S.phase)}</span>
+      <button id="fs">Full screen</button><button id="sw">Switch session</button>`;
+    $("#fsel").onchange = e => confirmBox(`Switch everyone to ${FRI(e.target.value).name}? Phones go back to the join screen and you'll make new teams.`, () => { view = "join"; store.set("hview", view); pushState({fri: e.target.value, phase: "join", endsAt: 0}); });
+    document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+    $("#fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
+    $("#sw").onclick = () => { store.set("hpin",""); store.set("sess",""); location.reload(); };
+  }
+  function go(v){ view = v; store.set("hview", v); const ph = PHASE_OF[v]; if (ph && ph !== S.phase && !(S.phase==="hunt" && v==="brief")) pushState({phase: ph}); drawBar(); render(); }
+  let tick = null;
+  function render(){
+    clearInterval(tick);
+    const el = $("#hm"), F = fri();
+    if (view==="join") {
+      const ps = Object.values(players), url = `${SITE}?s=${encodeURIComponent(sess)}`;
+      if (nTeams == null) nTeams = Math.max(2, Math.min(TEAM_NAMES.length, Math.round(ps.length/6) || 2));
+      el.innerHTML = `<div class="joinrow"><div><div id="qr"></div><div class="url">${esc(url)}</div></div><div><div class="big">Scan to join</div>
+        <p class="lead">${esc(F.name)}. Three quick questions and we'll sort you into teams.</p><div class="big" style="font-size:clamp(40px,5vw,80px);color:var(--pink)">${ps.length} joined</div>
+        <div class="names">${ps.slice(-60).map(p => `<span>${esc(String(p.name||"").slice(0,20))}</span>`).join("")}</div>
+        <div class="noprint" style="margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="margin:0">Teams:</label><input class="pin" id="nt" type="number" min="2" max="${TEAM_NAMES.length}" value="${nTeams}" style="width:100px">
+        <span style="color:var(--soft)">≈ ${ps.length && nTeams ? Math.round(ps.length/nTeams) : 0} per team</span>
+        <button class="go" id="mk" style="width:auto;margin:0;padding:12px 22px">Make teams</button>${Object.keys(T()).length?`<button class="go alt" id="late" style="width:auto;margin:0;padding:12px 22px">Add late joiners</button>`:""}</div></div></div>`;
+      if (window.QRCode) try { new QRCode($("#qr"), {text: url, width: 380, height: 380}); } catch(e){}
+      $("#nt").oninput = e => { nTeams = Math.max(2, Math.min(TEAM_NAMES.length, +e.target.value || 2)); };
+      $("#mk").onclick = () => { const go2 = () => makeTeams(); Object.keys(T()).length ? confirmBox("Teams already exist for this Friday. Re-mix everyone?", go2) : go2(); };
+      if ($("#late")) $("#late").onclick = addLate;
+    }
+    else if (view==="teams") {
+      const t = Object.entries(T());
+      el.innerHTML = `<div class="big">Your teams</div><p class="lead">We mixed you <b>on purpose</b>: each team has people who answered differently. We all drift towards people like us. Today you don't get to.</p>
+        ${t.length ? `<div class="tgrid">${t.map(([id, x], i) => `<div class="tcard" style="background:${safeColour(x.colour)};animation-delay:${i*0.12}s"><div class="hd">${esc(x.name)}</div><div>${(x.members||[]).map(m => esc(x.names?.[m]||"")).join(" · ")}</div></div>`).join("")}</div>` : `<p class="lead">No teams yet. Go to <b>1 Join</b> and press <b>Make teams</b>.</p>`}`;
+    }
+    else if (view==="brief") {
+      const slides = [
+        `<div class="big" style="color:var(--pink)">${esc(F.name)}</div><p class="lead">${esc(F.intro)}</p><p class="lead">Linked to <b>${esc(F.lesson)}</b>.</p>`,
+        `<div class="big">The rules</div><ul class="hlist"><li><b>Photograph things, not people.</b> No faces, ever.</li><li>Don't go into classrooms or offices. Don't disturb lessons.</li><li>Stay together as a team.</li><li>You're spotting bias in the building, not mocking anyone.</li><li>Back here when the timer runs out. Late answers don't count.</li></ul>`,
+        `<div class="big">How to score</div><ul class="hlist"><li><b>${F.missions.length} missions:</b> a photo and two short answers. Approved = ${POINTS.ok} pts. Gazette pick = ${POINTS.star} pts</li><li><b>${F.cards.length} hidden evidence cards:</b> type the code word. ${POINTS.cardFound} pts for finding, ${POINTS.cardRight} more for the right answer</li><li>The judge (your teacher) can say <i>not quite</i>. Fix it and send again</li><li>Good explanations beat good photos</li></ul>`,
+        `<div class="big">Ready?</div><p class="lead">One person takes the photos, everyone helps with the answers. All your phones show the same team missions.</p><button class="go" id="startnow" style="max-width:420px;font-size:26px">Go to the hunt →</button>`];
+      briefI = Math.min(briefI, slides.length-1);
+      el.innerHTML = `<div style="flex:1">${slides[briefI]}</div><div class="noprint" style="display:flex;gap:10px"><button class="go ghost" id="bp" style="width:auto;padding:12px 24px">◀</button><span style="align-self:center">${briefI+1} / ${slides.length}</span><button class="go ghost" id="bn" style="width:auto;padding:12px 24px">▶</button></div>`;
+      $("#bp").onclick = () => { briefI = Math.max(0, briefI-1); render(); }; $("#bn").onclick = () => { briefI = Math.min(slides.length-1, briefI+1); render(); };
+      if ($("#startnow")) $("#startnow").onclick = () => go("live");
+    }
+    else if (view==="live") {
+      const hunting = S.phase==="hunt" && S.endsAt;
+      const tids = Object.keys(T());
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start"><div><div class="big" style="margin:0">${S.phase==="hunt"?"Hunt on":S.phase==="return"?"Time's up!":"Ready to hunt"}</div><div class="clock" id="clk">${hunting ? mm(S.endsAt - now()) : "--:--"}</div></div>
+        <div class="noprint" style="display:flex;flex-direction:column;gap:8px;min-width:260px">${S.phase!=="hunt" ? `<div style="display:flex;gap:8px;align-items:center"><input class="pin" id="mins" type="number" value="60" min="5" max="120" style="width:100px"><span>minutes</span></div><button class="go" id="start">Start the hunt</button>` : `<button class="go alt" id="add5">+5 minutes</button><button class="go" id="end">End the hunt now</button>`}${S.phase==="return"?`<button class="go ghost" id="reopen">Reopen for 5 minutes</button>`:""}</div></div>
+        <table class="grid"><thead><tr><th>Team</th>${F.missions.map((m,i) => `<th title="${esc(m.t)}">M${i+1}</th>`).join("")}<th>Cards</th><th>Score</th></tr></thead><tbody>
+        ${tids.map(tid => { const t = T()[tid], sc = teamScore(tid, review, codes, F.id); return `<tr><td><span class="dot" style="background:${safeColour(t.colour)};border-color:${safeColour(t.colour)}"></span> <b>${esc(t.name)}</b></td>${F.missions.map(m => { const s = subs[tid]?.[m.id], r = review[tid]?.[m.id]; const st = r && s && Number(r.at) >= Number(s.at||0) ? r.s : s ? "sent" : ""; return `<td><span class="dot ${st}"></span></td>`; }).join("")}<td>${Object.keys(codes[tid]||{}).length}/${F.cards.length}</td><td><b>${sc.s}</b></td></tr>`; }).join("")}</tbody></table>
+        <p style="color:var(--soft)">Yellow = waiting for you in <b>Review</b>. Green = approved. Pink = Gazette pick. Mark photos as they come in, not all at the end.</p>`;
+      if ($("#start")) $("#start").onclick = () => { const m = Math.max(5, Math.min(120, +$("#mins").value || 60)); pushState({phase:"hunt", endsAt: now() + m*60e3}); };
+      if ($("#add5")) $("#add5").onclick = () => pushState({endsAt: (S.endsAt||now()) + 5*60e3});
+      if ($("#end")) $("#end").onclick = () => confirmBox("End the hunt for everyone now?", () => pushState({phase:"return", endsAt: now()}));
+      if ($("#reopen")) $("#reopen").onclick = () => pushState({phase:"hunt", endsAt: now() + 5*60e3});
+      tick = setInterval(() => { const c = $("#clk"); if (!c || !S.endsAt || S.phase!=="hunt") return; const left = S.endsAt - now(); c.textContent = mm(left); if (left <= 0) { pushState({phase:"return"}); } }, 1000);
+    }
+    else if (view==="review") {
+      const list = pending();
+      if (!list.length) { el.innerHTML = `<div class="big">All caught up</div><p class="lead">Nothing waiting. Brian approves.</p>${gull(200)}`; return; }
+      revQ = Math.min(revQ, list.length-1);
+      const it = list[revQ], t = T()[it.tid], m = F.missions.find(x => x.id===it.m) || {t: it.m, f: []};
+      el.innerHTML = `<div class="rev"><div id="rimg">${it.s.img ? `<div class="info">Loading photo…</div>` : `<div class="info">No photo for this mission.</div>`}</div><div>
+        <div style="color:var(--soft)">${revQ+1} of ${list.length} waiting · keys: <b>A</b> approve · <b>S</b> Gazette pick · <b>X</b> not quite · <b>→</b> skip</div>
+        <div class="hd" style="font-size:22px;color:${safeColour(t?.colour)};margin-top:8px">${esc(t?.name||"?")}</div><div class="big" style="font-size:clamp(30px,3.4vw,52px);margin:4px 0 10px">${esc(m.t)}</div>
+        ${(m.f||[]).map((l,i) => `<p style="margin:6px 0"><small style="color:var(--soft)">${esc(l)}</small><br><b style="font-size:20px">${esc(it.s.f?.[i]||"")}</b></p>`).join("")}
+        <div class="rbtn"><button class="go" id="ra" style="background:var(--mint)">✓ Approve (${POINTS.ok})</button><button class="go" id="rs">★ Gazette pick (${POINTS.star})</button></div>
+        <div class="rbtn"><button class="go alt" id="rx">✗ Not quite</button><button class="go ghost" id="rn">Skip →</button></div>
+        <div class="notes">${["Photo shows a person","Doesn't match the mission","Explain the bias more","Photo is unclear"].map(n => `<button data-note="${esc(n)}">${esc(n)}</button>`).join("")}</div></div></div>`;
+      if (it.s.img) loadImg(`${it.tid}_${it.m}`).then(u => { const b = $("#rimg"); if (b) b.innerHTML = u ? `<img src="${u}" alt="Team photo">` : `<div class="info err">Photo didn't load.</div>`; });
+      let note = "Explain the bias more";
+      document.querySelectorAll("[data-note]").forEach(b => b.onclick = () => { note = b.dataset.note; decide("no", note); });
+      $("#ra").onclick = () => decide("ok"); $("#rs").onclick = () => decide("star"); $("#rx").onclick = () => decide("no", note); $("#rn").onclick = () => { revQ = (revQ+1) % list.length; render(); };
+      function decide(s, n){ const v = {...(review[it.tid]||{}), [it.m]: {s, note: n||"", at: now()}}; review[it.tid] = v; set(ref(db, P("review/"+it.tid)), {pin, v}).catch(() => alertBox("Didn't save. Check the internet.")); render(); drawBar(); }
+      keyHandler = e => { if (view!=="review" || e.target.tagName==="INPUT") return; const k = e.key.toLowerCase(); if (k==="a") $("#ra")?.click(); else if (k==="s") $("#rs")?.click(); else if (k==="x") $("#rx")?.click(); else if (k==="arrowright") $("#rn")?.click(); };
+    }
+    else if (view==="gallery") {
+      const items = [];
+      Object.entries(T()).forEach(([tid, t]) => F.missions.forEach(m => { const r = review[tid]?.[m.id], s = subs[tid]?.[m.id]; if (s && r && (r.s==="star" || r.s==="ok") && (galFilter==="all" || galFilter===m.id || (galFilter==="star" && r.s==="star"))) items.push({tid, t, m, s, r}); }));
+      items.sort((a,b) => (b.r.s==="star") - (a.r.s==="star") || a.m.id.localeCompare(b.m.id));
+      const sel = `<select id="gf" class="pin noprint" style="width:auto;padding:8px">${[["all","All approved"],["star","★ Gazette picks"],...F.missions.map(m => [m.id, m.t])].map(([v,l]) => `<option value="${v}" ${galFilter===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+      if (!items.length) { el.innerHTML = `<div class="big">Gallery</div>${sel}<p class="lead">Nothing approved here yet. Mark some photos in Review first.</p>`; $("#gf").onchange = e => { galFilter = e.target.value; galI = 0; render(); }; return; }
+      galI = Math.min(galI, items.length-1); const x = items[galI];
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div class="hd" style="font-size:28px">${x.r.s==="star"?"★ Gazette pick · ":""}${esc(x.m.t)}</div><div class="noprint" style="display:flex;gap:8px;align-items:center">${sel}<button class="go ghost" id="gp" style="width:auto;margin:0;padding:10px 20px">◀</button><span>${galI+1}/${items.length}</span><button class="go ghost" id="gn" style="width:auto;margin:0;padding:10px 20px">▶</button></div></div>
+        <div class="gal"><div id="gimg">${x.s.img?"":`<div class="info">Text-only mission.</div>`}</div><div><div class="hd" style="font-size:clamp(26px,3vw,44px);color:${safeColour(x.t.colour)}">${esc(x.t.name)}</div>${x.m.f.map((l,i) => `<p class="q"><small style="color:var(--soft)">${esc(l)}</small><br><b>${esc(x.s.f?.[i]||"")}</b></p>`).join("")}<p class="q" style="color:var(--pink);font-weight:700">Ask the room: who designed this, and who did they imagine?</p></div></div>`;
+      if (x.s.img) loadImg(`${x.tid}_${x.m.id}`).then(u => { const b = $("#gimg"); if (b && u) b.innerHTML = `<img src="${u}" alt="Team photo">`; });
+      $("#gf").onchange = e => { galFilter = e.target.value; galI = 0; render(); };
+      $("#gp").onclick = () => { galI = (galI - 1 + items.length) % items.length; render(); }; $("#gn").onclick = () => { galI = (galI + 1) % items.length; render(); };
+      keyHandler = e => { if (view!=="gallery") return; if (e.key==="ArrowRight") $("#gn")?.click(); if (e.key==="ArrowLeft") $("#gp")?.click(); };
+    }
+    else if (view==="scores") {
+      const rows = Object.entries(T()).map(([tid, t]) => ({t, ...teamScore(tid, review, codes, F.id)})).sort((a,b) => b.s - a.s);
+      const max = Math.max(1, ...rows.map(r => r.s));
+      el.innerHTML = `<div class="big">Leaderboard</div><ol class="board">${rows.map((r,i) => `<li><span class="hd" style="color:var(--pink)">${i+1}</span><span><span>${esc(r.t.name)}${r.stars?` · ${"★".repeat(Math.min(r.stars,5))}`:""}</span><div class="bar" style="width:${r.s/max*100}%;background:${safeColour(r.t.colour)}"></div></span><span>${r.s}</span></li>`).join("")}</ol>`;
+    }
+    else if (view==="debrief") {
+      el.innerHTML = `<div class="big">Debrief</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px"><div><h2 class="hd" style="font-size:32px;color:var(--pink)">Talk about it</h2><ul class="hlist">${F.debrief.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>
+        <div><h2 class="hd" style="font-size:32px;color:var(--pink)">Your portfolio (LO6)</h2><ul class="hlist">${F.portfolio.map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="lead" style="font-size:20px">Every phone has a <b>Case file</b> with your team's evidence, and a <b>Class gallery</b> with everyone's finds. Copy or screenshot them for your appendix.</p></div></div>`;
+    }
+  }
+  let keyHandler = null;
+  document.addEventListener("keydown", e => keyHandler && keyHandler(e));
+  function makeTeams(){
+    const ps = Object.entries(players).filter(([,p]) => p && Array.isArray(p.ans));
+    if (ps.length < 2) return alertBox("Need at least 2 people to make teams.");
+    const n = Math.min(nTeams, ps.length);
+    ps.sort(() => Math.random() - .5);
+    const names = [...TEAM_NAMES].sort(() => Math.random() - .5);
+    const teams = Array.from({length:n}, (_,i) => ({id: `${S.fri}t${i+1}${Math.random().toString(36).slice(2,6)}`, name: names[i], colour: TEAM_COLOURS[i % TEAM_COLOURS.length], members: [], ans: []}));
+    ps.forEach(([id, p]) => {
+      let best = null, bestCost = Infinity;
+      teams.forEach(t => { const same = t.ans.reduce((c, a) => c + a.filter((x, qi) => x === p.ans[qi]).length, 0); const cost = t.members.length * 100 + same; if (cost < bestCost) { bestCost = cost; best = t; } });
+      best.members.push(id); best.ans.push(p.ans);
+    });
+    const v = {}; teams.forEach(t => { v[t.id] = {name: t.name, colour: t.colour, members: t.members, names: Object.fromEntries(t.members.map(m => [m, String(players[m]?.name||"").slice(0,20)]))}; });
+    set(ref(db, P("teams/"+S.fri)), {pin, v}).then(() => go("teams")).catch(() => alertBox("Couldn't save the teams. Check the internet."));
+  }
+  function addLate(){
+    const v = JSON.parse(JSON.stringify(T())); const inTeam = new Set(Object.values(v).flatMap(t => t.members||[]));
+    const late = Object.entries(players).filter(([id, p]) => !inTeam.has(id) && p && Array.isArray(p.ans));
+    if (!late.length) return alertBox("Everyone who has joined is already in a team.");
+    late.forEach(([id, p]) => { const t = Object.values(v).sort((a,b) => (a.members||[]).length - (b.members||[]).length)[0]; t.members = [...(t.members||[]), id]; t.names = {...(t.names||{}), [id]: String(p.name||"").slice(0,20)}; });
+    set(ref(db, P("teams/"+S.fri)), {pin, v}).then(() => alertBox(`Added ${late.length} late joiner${late.length>1?"s":""}.`)).catch(() => alertBox("Couldn't save. Check the internet."));
+  }
+  drawBar(); render();
+}
+
+/* =================================== PRINTABLE CARDS =================================== */
+function Cards(){
+  $("#app").innerHTML = `<div id="host" style="background:#fff"><div class="hbar noprint"><span class="hd">Evidence cards to print</span><span class="sp"></span><button id="pr">Print</button></div>
+    <div class="hmain"><div class="noprint info">Print on A4 (4 cards per page), cut along the dashed lines and hide each Friday's four cards around the building before the session. Good spots: the canteen, the library, near the lifts, by the main entrance. Cards work for every class and every year.</div>
+    ${FRIS.map(f => `<h2 class="hd noprint" style="font-size:30px;margin-top:20px">${esc(f.name)}</h2><div class="card6">${f.cards.map(c => `<div class="ecard"><div style="font-weight:700;color:var(--soft)">PORT VERITY BIAS BUREAU · ${esc(f.name)}</div><div class="hd" style="font-size:34px">Evidence card found!</div><div class="w">${esc(c.w)}</div><p style="font-size:18px">Open <b>Evidence cards</b> on your team phone and type this code word, or scan the QR code.</p><div class="qr" data-code="${esc(c.w)}"></div><p style="font-size:14px;color:var(--soft);margin-top:auto">Leave this card where you found it for the next team.</p></div>`).join("")}</div>`).join("")}</div></div>`;
+  document.querySelectorAll(".qr").forEach(q => { if (window.QRCode) try { new QRCode(q, {text: `${SITE}?code=${q.dataset.code}`, width: 150, height: 150}); } catch(e){} });
+  $("#pr").onclick = () => window.print();
+}
+}
+</script>
+</body>
+</html>

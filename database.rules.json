@@ -4,21 +4,36 @@
     ".write": false,
     "games": {
       "$code": {
-        "config": { ".read": true, ".write": true },
-        "base": { ".read": true, ".write": true },
-        "manual": { ".read": true, ".write": true },
+        "config": {
+          ".read": true,
+          ".write": true
+        },
+        "base": {
+          ".read": true,
+          ".write": true
+        },
+        "manual": {
+          ".read": true,
+          ".write": true
+        },
         "pins": {
           ".read": false,
-          "$nation": { ".write": "!data.exists()" }
+          "$nation": {
+            ".write": "!data.exists()"
+          }
         },
         "joined": {
           ".read": true,
-          "$nation": { ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()" }
+          "$nation": {
+            ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()"
+          }
         },
         "answers": {
           ".read": true,
           "$round": {
-            "$nation": { ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()" }
+            "$nation": {
+              ".write": "newData.child('pin').val() === root.child('games').child($code).child('pins').child($nation).val()"
+            }
           }
         }
       }
@@ -33,13 +48,79 @@
         },
         "live": {
           ".write": "newData.child('pin').val() === root.child('verdict').child($room).child('hostpin').val()",
-          "s": { ".read": true }
+          "s": {
+            ".read": true
+          }
         },
         "players": {
           ".read": true,
           "$pid": {
             ".write": true,
             ".validate": "$pid.length <= 40 && newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length <= 30"
+          }
+        }
+      }
+    },
+    "hunt": {
+      "$s": {
+        ".validate": "$s.length <= 16",
+        "hostpin": {
+          ".read": false,
+          ".write": "!data.exists()",
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 20"
+        },
+        "state": {
+          ".write": "newData.child('pin').val() === root.child('hunt').child($s).child('hostpin').val()",
+          "s": {
+            ".read": true
+          }
+        },
+        "teams": {
+          "$fri": {
+            ".write": "newData.child('pin').val() === root.child('hunt').child($s).child('hostpin').val()",
+            "v": {
+              ".read": true
+            }
+          }
+        },
+        "review": {
+          "$tid": {
+            ".write": "newData.child('pin').val() === root.child('hunt').child($s).child('hostpin').val()",
+            "v": {
+              ".read": true
+            }
+          }
+        },
+        "players": {
+          ".read": true,
+          "$pid": {
+            ".write": true,
+            ".validate": "$pid.length <= 40 && newData.hasChildren(['name','ans']) && newData.child('name').isString() && newData.child('name').val().length <= 20"
+          }
+        },
+        "subs": {
+          ".read": true,
+          "$tid": {
+            "$m": {
+              ".write": true,
+              ".validate": "$tid.length <= 40 && $m.length <= 10 && newData.hasChildren(['f','at'])"
+            }
+          }
+        },
+        "img": {
+          ".read": true,
+          "$k": {
+            ".write": true,
+            ".validate": "$k.length <= 60 && newData.isString() && newData.val().length < 450000 && newData.val().beginsWith('data:image/')"
+          }
+        },
+        "codes": {
+          ".read": true,
+          "$tid": {
+            "$c": {
+              ".write": true,
+              ".validate": "$c.length <= 16"
+            }
           }
         }
       }
