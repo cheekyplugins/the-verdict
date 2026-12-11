@@ -223,9 +223,16 @@ function Phone(){
       if (tab==="file") h += fileView(fri, team, sc);
       if (tab==="gallery") { listenGallery(); h += galleryView(fri); }
     }
+    const msg = S?.msg;
+    if (msg && msg.text && (msg.to === "all" || msg.to === myTid) && Number(msg.at) > Number(store.get("seenMsg", 0))) {
+      h += `<div class="ov" style="background:rgba(225,6,0,.94)"><div class="box" style="text-align:center"><div class="hd" style="font-size:22px;color:var(--red)">Message from your teacher${msg.to==="all"?"":" to your team"}</div><p style="font-size:24px;font-weight:700;margin:16px 0">${esc(msg.text)}</p><button class="go" id="msgok">Got it</button></div></div>`;
+      if (lastBuzz !== msg.at) { lastBuzz = msg.at; try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){} }
+    }
     root.innerHTML = h + `</div></div>`;
+    if ($("#msgok")) $("#msgok").onclick = () => { store.set("seenMsg", Number(msg.at)); draw(); };
     bind(fri, huntOpen);
   }
+  let lastBuzz = null;
   function teamScreen(team){
     const names = (team.members||[]).map(id => id===pid ? "You" : (team.names?.[id] || "")).filter(Boolean);
     return `<div class="teamscreen" style="background:${safeColour(team.colour)}"><div style="font-weight:700;opacity:.85">Your team</div><div class="hd">${esc(team.name)}</div><div class="members">${names.map(n=>`<span>${esc(n)}</span>`).join("")}</div></div>`;
@@ -367,15 +374,28 @@ function Host(pin){
   const pushState = patch => { S = {...S, ...patch, at: now()}; return set(ref(db, P("state")), {pin, s: S}).catch(() => alertBox("Couldn't update the phones. Check the internet.")); };
   function alertBox(t){ $("#ovl").innerHTML = `<div class="ov" id="ox"><div class="box"><p>${esc(t)}</p><button class="go" id="okx">OK</button></div></div>`; $("#okx").onclick = () => $("#ovl").innerHTML = ""; }
   function confirmBox(t, yes){ $("#ovl").innerHTML = `<div class="ov"><div class="box"><p>${esc(t)}</p><button class="go" id="cy">Yes, do it</button><button class="go ghost" id="cn">Cancel</button></div></div>`; $("#cy").onclick = () => { $("#ovl").innerHTML = ""; yes(); }; $("#cn").onclick = () => $("#ovl").innerHTML = ""; }
+  function msgBox(){
+    const teams = Object.entries(T());
+    const presets = ["Time to come back to the classroom now!", "5 minutes left. Start heading back.", "Remember: photograph things, not people.", "Please stop what you're doing and come back to class now.", "Stay together as a team, please."];
+    $("#ovl").innerHTML = `<div class="ov"><div class="box"><h2 class="hd" style="font-size:32px;margin:0 0 10px">Message phones</h2>
+      <label for="mto">Send to</label><select class="pin" id="mto"><option value="all">Everyone</option>${teams.map(([id,t]) => `<option value="${esc(id)}">${esc(t.name)} only</option>`).join("")}</select>
+      <label>Quick messages</label><div class="notes">${presets.map((m,i) => `<button data-p="${i}">${esc(m)}</button>`).join("")}</div>
+      <label for="mtx">Your message</label><textarea class="pin" id="mtx" rows="3" maxlength="160" placeholder="Type a message…"></textarea>
+      <button class="go" id="msend">Send</button><button class="go ghost" id="mcan">Cancel</button>${S.msg?.text?`<p style="font-size:14px;color:var(--soft)">Last sent: “${esc(S.msg.text)}”</p>`:""}</div></div>`;
+    document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { $("#mtx").value = presets[+b.dataset.p]; });
+    $("#mcan").onclick = () => $("#ovl").innerHTML = "";
+    $("#msend").onclick = () => { const text = $("#mtx").value.trim().slice(0,160); if (!text) return; const to = $("#mto").value; pushState({msg: {text, to, at: now()}}).then(() => { $("#ovl").innerHTML = ""; alertBox(`Sent to ${to==="all" ? "everyone" : (T()[to]?.name || "the team")}.`); setTimeout(() => { if ($("#okx")) $("#ovl").innerHTML = ""; }, 1500); }); };
+  }
   function pending(){ const out = []; Object.entries(T()).forEach(([tid]) => Object.entries(subs[tid]||{}).forEach(([m, s]) => { const r = review[tid]?.[m]; if (!r || Number(r.at) < Number(s.at||0)) out.push({tid, m, s}); })); return out.sort((a,b) => (a.s.at||0) - (b.s.at||0)); }
   function drawBar(){
     const pn = pending().length;
     $("#hb").innerHTML = `<span class="hd">Bias Detectives</span><select id="fsel" aria-label="Friday">${FRIS.map(f => `<option value="${f.id}" ${f.id===S.fri?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
       ${VIEWS.map(([k,l]) => `<button data-v="${k}" class="${view===k?"on":""}">${l}${k==="review"&&pn?`<span class="badge">${pn}</span>`:""}</button>`).join("")}
       <span class="sp"></span><span style="font-size:14px">Session <b>${esc(sess)}</b> · ${Object.keys(players).length} joined · phones: ${esc(S.phase)}</span>
-      <button id="fs">Full screen</button><button id="sw">Switch session</button>`;
+      <button id="msgb" style="background:var(--pink)">Message phones</button><button id="fs">Full screen</button><button id="sw">Switch session</button>`;
     $("#fsel").onchange = e => confirmBox(`Switch everyone to ${FRI(e.target.value).name}? Phones go back to the join screen and you'll make new teams.`, () => { view = "join"; store.set("hview", view); pushState({fri: e.target.value, phase: "join", endsAt: 0}); });
     document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+    $("#msgb").onclick = msgBox;
     $("#fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
     $("#sw").onclick = () => { store.set("hpin",""); store.set("sess",""); location.reload(); };
   }
