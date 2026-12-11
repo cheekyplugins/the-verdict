@@ -342,7 +342,9 @@ function HostGate(){
     if (!s) return msg("Give the session a code."); if (p.length < 4) return msg("PIN needs at least 4 characters."); if (!db) return msg("Can't reach the database. Check the internet.");
     sess = s;
     try { await set(ref(db, P("hostpin")), p); } catch(e) {}
-    try { await set(ref(db, P("state")), {pin: p, s: {fri: "f1", phase: "join", endsAt: 0, at: now()}}); store.set("sess", s); store.set("hpin", p); Host(p); }
+    let existing = null; try { existing = (await get(ref(db, P("state/s")))).val(); } catch(e) {}
+    const keep = existing && typeof existing === "object" ? existing : {fri: "f1", phase: "join", endsAt: 0};
+    try { await set(ref(db, P("state")), {pin: p, s: {...keep, at: now()}}); store.set("sess", s); store.set("hpin", p); Host(p); }
     catch(e) { msg("That session code exists with a different PIN. Use the right PIN or a new code."); }
   };
 }
@@ -377,7 +379,19 @@ function Host(pin){
     $("#fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
     $("#sw").onclick = () => { store.set("hpin",""); store.set("sess",""); location.reload(); };
   }
-  function go(v){ view = v; store.set("hview", v); const ph = PHASE_OF[v]; if (ph && ph !== S.phase && !(S.phase==="hunt" && v==="brief")) pushState({phase: ph}); drawBar(); render(); }
+  function go(v){
+    const ph = PHASE_OF[v];
+    const show = () => { view = v; store.set("hview", v); drawBar(); render(); };
+    if (ph && ph !== S.phase && S.phase === "hunt" && S.endsAt && now() < S.endsAt) {
+      $("#ovl").innerHTML = `<div class="ov"><div class="box"><p><b>The hunt is still running.</b> Do you want to end it and switch every phone to this screen, or just look at it yourself?</p><button class="go" id="jl">Just look (hunt keeps going)</button><button class="go alt" id="sw2">End the hunt and switch phones</button><button class="go ghost" id="cn2">Cancel</button></div></div>`;
+      $("#jl").onclick = () => { $("#ovl").innerHTML = ""; show(); };
+      $("#sw2").onclick = () => { $("#ovl").innerHTML = ""; pushState({phase: ph}); show(); };
+      $("#cn2").onclick = () => { $("#ovl").innerHTML = ""; };
+      return;
+    }
+    if (ph && ph !== S.phase && !(S.phase==="hunt" && v==="brief")) pushState({phase: ph});
+    show();
+  }
   let tick = null;
   function render(){
     clearInterval(tick);
@@ -416,11 +430,12 @@ function Host(pin){
       const hunting = S.phase==="hunt" && S.endsAt;
       const tids = Object.keys(T());
       el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start"><div><div class="big" style="margin:0">${S.phase==="hunt"?"Hunt on":S.phase==="return"?"Time's up!":"Ready to hunt"}</div><div class="clock" id="clk">${hunting ? mm(S.endsAt - now()) : "--:--"}</div></div>
-        <div class="noprint" style="display:flex;flex-direction:column;gap:8px;min-width:260px">${S.phase!=="hunt" ? `<div style="display:flex;gap:8px;align-items:center"><input class="pin" id="mins" type="number" value="60" min="5" max="120" style="width:100px"><span>minutes</span></div><button class="go" id="start">Start the hunt</button>` : `<button class="go alt" id="add5">+5 minutes</button><button class="go" id="end">End the hunt now</button>`}${S.phase==="return"?`<button class="go ghost" id="reopen">Reopen for 5 minutes</button>`:""}</div></div>
+        <div class="noprint" style="display:flex;flex-direction:column;gap:8px;min-width:260px">${S.phase!=="hunt" && S.endsAt && now() < S.endsAt ? `<button class="go" id="resume" style="background:var(--mint)">Resume the hunt (${mm(S.endsAt - now())} left)</button>` : ""}${S.phase!=="hunt" ? `<div style="display:flex;gap:8px;align-items:center"><input class="pin" id="mins" type="number" value="60" min="5" max="120" style="width:100px"><span>minutes</span></div><button class="go" id="start">Start the hunt</button>` : `<button class="go alt" id="add5">+5 minutes</button><button class="go" id="end">End the hunt now</button>`}${S.phase==="return"?`<button class="go ghost" id="reopen">Reopen for 5 minutes</button>`:""}</div></div>
         <table class="grid"><thead><tr><th>Team</th>${F.missions.map((m,i) => `<th title="${esc(m.t)}">M${i+1}</th>`).join("")}<th>Cards</th><th>Score</th></tr></thead><tbody>
         ${tids.map(tid => { const t = T()[tid], sc = teamScore(tid, review, codes, F.id); return `<tr><td><span class="dot" style="background:${safeColour(t.colour)};border-color:${safeColour(t.colour)}"></span> <b>${esc(t.name)}</b></td>${F.missions.map(m => { const s = subs[tid]?.[m.id], r = review[tid]?.[m.id]; const st = r && s && Number(r.at) >= Number(s.at||0) ? r.s : s ? "sent" : ""; return `<td><span class="dot ${st}"></span></td>`; }).join("")}<td>${Object.keys(codes[tid]||{}).length}/${F.cards.length}</td><td><b>${sc.s}</b></td></tr>`; }).join("")}</tbody></table>
         <p style="color:var(--soft)">Yellow = waiting for you in <b>Review</b>. Green = approved. Pink = Gazette pick. Mark photos as they come in, not all at the end.</p>`;
       if ($("#start")) $("#start").onclick = () => { const m = Math.max(5, Math.min(120, +$("#mins").value || 60)); pushState({phase:"hunt", endsAt: now() + m*60e3}); };
+      if ($("#resume")) $("#resume").onclick = () => pushState({phase:"hunt"});
       if ($("#add5")) $("#add5").onclick = () => pushState({endsAt: (S.endsAt||now()) + 5*60e3});
       if ($("#end")) $("#end").onclick = () => confirmBox("End the hunt for everyone now?", () => pushState({phase:"return", endsAt: now()}));
       if ($("#reopen")) $("#reopen").onclick = () => pushState({phase:"hunt", endsAt: now() + 5*60e3});
