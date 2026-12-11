@@ -233,10 +233,11 @@ function Phone(){
   function joinForm(root){
     const d = draft.join || (draft.join = {name:"", ans:[null,null,null]});
     root.innerHTML = `<div id="ph"><div class="top"><span class="hd">Bias Detectives</span><span class="chip">${esc(sess)}</span></div><div class="body">
-      <h3 class="hd">Welcome, detective</h3><p>Three quick questions and we'll put you in a team. There are no wrong answers.</p>
-      <label for="nm">Your first name</label><input class="pin" id="nm" maxlength="20" value="${esc(d.name)}" placeholder="So your team can find you">
+      <h3 class="hd">Welcome, detective</h3><p>A nickname and three quick questions, and we'll put you in a team. There are no wrong answers. Nothing here asks who you really are.</p>
+      <label for="nm">Pick a nickname</label><p style="margin:0 0 6px;font-size:15px;color:var(--soft)">Not your real name. Something your team will recognise, or something silly.</p><input class="pin" id="nm" maxlength="20" value="${esc(d.name)}" placeholder="e.g. Captain Crocs"><button class="go ghost" id="rnd" type="button" style="margin-top:8px">Give me a silly one</button>
       ${SORT_QS.map((q,qi) => `<label>${esc(q.q)}</label>${q.opts.map((o,oi) => `<button class="opt ${d.ans[qi]===oi?"sel":""}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join("")}`).join("")}
       <button class="go" id="jn" ${d.name.trim() && d.ans.every(a=>a!=null)?"":"disabled"}>I'm in</button></div></div>`;
+    $("#rnd").onclick = () => { const A = ["Sneaky","Righto","Techno","Quiet","Turbo","Soggy","Cosmic","Polite","Mysterious","Crispy"], N = ["Seagull","Crocs","Biscuit","Croissant","Ferret","Pier","Chip","Nan","Scrabbler","Detective"]; d.name = A[Math.floor(Math.random()*A.length)] + " " + N[Math.floor(Math.random()*N.length)]; joinForm(root); };
     $("#nm").oninput = e => { d.name = e.target.value; $("#jn").disabled = !(d.name.trim() && d.ans.every(a=>a!=null)); };
     root.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { d.ans[+b.dataset.q] = +b.dataset.o; joinForm(root); });
     $("#jn").onclick = () => { me = {name: d.name.trim().slice(0,20), ans: d.ans}; store.set("me", me); if (db) set(ref(db, P("players/"+pid)), {name: me.name, ans: me.ans, at: now()}).catch(()=>{}); draw(); };
