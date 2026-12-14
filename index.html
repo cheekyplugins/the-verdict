@@ -125,9 +125,19 @@ button{cursor:pointer}
 #nv{max-width:640px;margin:0 auto;padding:20px 16px 60px;background:var(--paper);min-height:100vh}
 #nv .now{font-family:Anton,sans-serif;font-size:34px;text-transform:uppercase;line-height:1.05;margin:6px 0 14px}
 #nv .nt{font-size:21px;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:16px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:7px;margin-top:10px;max-height:300px;overflow:auto}
+.ggrid div{border-radius:11px;color:#fff;padding:5px 9px;font-size:13.5px;line-height:1.22}
+.ggrid b{font-family:Anton,sans-serif;font-size:18px;display:block}
+.ov .ggrid{max-height:70vh;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.ov .ggrid div{font-size:16px;padding:9px 12px}.ov .ggrid b{font-size:22px}
+.hasg{padding-top:40px}.hasg .cols{flex:none}.hasg ul{font-size:27px}.hasg h2{font-size:52px;margin-bottom:12px}.hasg .timer{font-size:130px}.hasg .gp{margin:-4px 0 12px}.hasg .lcard{font-size:28px;padding:16px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:24px;margin:10px 0 24px}
+.podium div{width:300px;text-align:center;color:var(--ink);border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;justify-content:flex-start;animation:pop .6s both}
+.podium b{font-family:Anton,sans-serif;font-size:34px;display:block;line-height:1.05;overflow-wrap:anywhere}
+.podium span{font-size:24px;font-weight:700}
+.podium i{font-style:normal;font-family:Anton,sans-serif;font-size:80px;line-height:1}
 /* control bar */
 #bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(13,43,69,.92);padding:8px;border-radius:14px;color:#fff;font-size:15px;z-index:5;transition:opacity .3s;flex-wrap:wrap;justify-content:center;max-width:96vw}
-#bar.hide{opacity:0}
+#bar.hide{opacity:0;pointer-events:none}
 #bar button,#bar select{background:#24507d;color:#fff;border:0;border-radius:9px;padding:9px 13px;min-height:40px}
 #bar button.on{background:var(--pink)}
 #bar .ct{padding:0 8px;font-weight:700}
@@ -262,6 +272,17 @@ const RES = {
   kofi:{name:"Kofi, 20", look:{skin:"#5c3a21",hair:"#1a1a1a",style:"short",top:"#2bb673",acc:[]}, clues:[]}
 };
 const CHAR = ["International student working 2 jobs","LGBTQ+ student not out to family","First in family to go to university","Student from a poor neighbourhood","Very wealthy student","Student who can't speak Dutch","Student with caring duties at home","Student with a chronic health issue"];
+const CHARS = [
+  {n:"Amira, 20", c:"International student from Egypt. Works at a bakery at 5am and in a restaurant at night to pay rent. Sends money home. Basic Dutch."},
+  {n:"Sam, 19", c:"LGBTQ+, out to friends but not to family back home. Goes home every holiday and edits their social media before each visit."},
+  {n:"Jordy, 18", c:"First in the family to go to university. Nobody at home knows what a 'portfolio' or 'propedeuse' is. Proud parents, no help with forms."},
+  {n:"Kai, 19", c:"Grew up in a neighbourhood with a 'reputation'. Gets followed by shop security more than friends do. Top marks in maths."},
+  {n:"Charlotte, 20", c:"Very wealthy family. Parents pay for everything. People assume she doesn't work hard, and she's started to wonder if they're right."},
+  {n:"Lucas, 21", c:"From Brazil. Speaks Portuguese, Spanish and English fluently. No Dutch yet. Lots of notices and forms are only in Dutch."},
+  {n:"Noor, 19", c:"Looks after her two younger brothers every afternoon because her mum works shifts. Misses most after-class meet-ups."},
+  {n:"Daan, 20", c:"Has a chronic health condition you can't see. Some days fine, some days can't get out of bed. Hates explaining it again."}];
+const JOBS = ["Reader","Scribe","Landlord","Reporter","Co-scribe"];
+const GCOL = ["#ff3d7f","#2bb673","#3b6fd1","#e8501a","#8e44ad","#00a6a6","#c0392b","#6d8c00","#d35fb7","#b8860b","#0078d4","#7a5c3e","#1b2733","#ffb000","#16406a","#9b2335","#2e8b57","#5b4bb7"];
 const BINGO = ["Never worried about money","Never felt unsafe walking home","Never been judged for my accent","Never been the only one like me in a room","Never been ignored when speaking","Never had to care for a family member","Never struggled with rent","Never been told to smile","Never been treated differently because of my looks","Never felt out of place in school","Never been talked over","Never felt different because of where I come from","Never been mocked for my hobby","Never struggled with mental health","Never felt pressure to hide part of myself","Never been judged for my clothes","Never worried about fitting in","Never had to translate for someone","Never been told to 'be more confident'","Never felt I had to prove I belong"];
 const LANDLORD = ["The landlord wants a Dutch guarantor who earns 4× the rent.","Viewing at 10:00. 47 other people turned up. One brought a cake.","Ad says: 'No students, no pets, no fun.'","The landlord asks: 'But where are you REALLY from?'","Deposit: three months' rent and your firstborn.","Flat is 18m². The shower is in the kitchen. The kitchen is also the bedroom.","You must love the landlord's ferret, Clive. Clive bites.","Landlord only replies to emails written in Dutch. Formally.","The flat is perfect. You can't register your address there.","Landlord wants proof of income for the next five years.","Your mate's cousin knows a guy. The guy wants cash.","Landlord says 'I've had problems with people like you before.'"];
 const TELEPHONE = "Gerald the techno DJ lent his estate car to a seagull called Brian, who returned it full of chips, three hen parties and a signed photo of Ed Sheeran.";
@@ -330,6 +351,7 @@ const EPS = [
  {t:"q", id:"e1-dogs", kind:"guess", h:"Which kills more people worldwide each year?", opts:["Dogs","Sharks"], truth:0,
    rv:{hl:"Good boy, bad stat", p:"Rabies, mostly passed on by dog bites, kills tens of thousands of people a year. Still pet the dog. Get the jab."},
    note:"Link it back: dramatic stories beat boring facts. Same with people."},
+ {t:"board", half:true, note:"Half-time table. Thirty seconds, then break."},
  {t:"timer", h:"Break", mins:15, brk:true, pts:["Back in 15 minutes","Stretch. Drink water. Judge nobody."], b:"I'm guarding your bags. I'm not guarding your bags.", sec:"Break",
    note:"Start the timer and leave it on screen. The foghorn tells everyone when time's up."},
  {t:"timer", h:"Broken telephone", mins:4, grp:"Groups of 8", out:"The final sentence, said out loud", pts:["Whisper it along. No repeats.","Last person says it out loud. Compare."], extra:"phone", sec:"Stories that change",
@@ -375,17 +397,26 @@ const EPS = [
  {t:"q", id:"e2-boat", kind:"guess", h:"You see a boat full of people. You look again: not a single person on board. It hasn't sunk. Why?", opts:["They're all below deck","They're ghosts","Everyone on it is married","It's a cardboard cut-out boat"], truth:2,
    rv:{hl:"Not a single person aboard", p:"Everyone was married. You read 'single person' one way and never questioned it. Very on-brand for today."},
    note:"Groans are the correct response. Move on."},
- {t:"timer", h:"Two truths and one assumption", mins:6, grp:"Groups of 4", out:"Guess everyone's assumption, then share one time you misjudged someone", pts:["Write 3 things about yourself: 2 true, 1 single story people often assume about you","Guess which is the assumption","Then: one time you misjudged someone"],
+ {t:"timer", h:"Two truths and one assumption", mins:6, groups:4, grp:"Random groups of 4: check your phone", out:"Guess everyone's assumption, then share one time you misjudged someone", pts:["Write 3 things about yourself: 2 true, 1 single story people often assume about you","Guess which is the assumption","Then: one time you misjudged someone"],
    note:"Model it first with your own: two truths and one assumption people make about you (being British is a goldmine)."},
  {t:"q", id:"e2-w-gamers", kind:"wall", h:"First word in your head for… GAMERS", b:"Be honest. Then we look at what we wrote.", sec:"Stereotype wall",
    note:"Anonymous-ish (silly names). Remind them: kind, short, honest."},
  {t:"q", id:"e2-w-vegans", kind:"wall", h:"First word in your head for… VEGANS", note:"Reveal both walls together if time is short."},
  {t:"text", h:"Look at the wall", pts:["Is that a person or a single story?","Where did those words come from?","Who told you that story first?"], m:2,
    note:"Don't shame anyone. Ask where the words came from: media, family, friends, the internet."},
- {t:"text", h:"Video: The Danger of a Single Story", pts:["Chimamanda Ngozi Adichie, TED (0:00–8:00)","Where do single stories come from?","Who controls the story?","What did she learn?"], link:"https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story", m:10, sec:"The single story",
-   note:"Play 0:00–8:00. Tell them to listen for the three questions on screen. Remind them to reference the talk (APA) if they use it in the portfolio."},
- {t:"timer", h:"Chat time", mins:3, grp:"Pairs", out:"One answer each to share if picked", pts:["What did you learn from the video?","What made sense?","What surprised you?"],
-   note:"Cold-call two pairs. Look for 'who controls the story': that's the power point."},
+ {t:"text", h:"Adichie in 60 seconds", sec:"The single story", pts:["Chimamanda Ngozi Adichie: Nigerian novelist, grew up in a university town, read British and American books as a child","At 19 she went to university in the USA","Her new roommate had already decided who she was before they'd met","Three questions. Guess what happened."], m:2,
+   note:"Replaces the video. Tell the story yourself, briefly. Students who want the full talk: 'The Danger of a Single Story', TED 2009 (APA reference if they use it)."},
+ {t:"q", id:"e2-adi1", kind:"guess", h:"Her roommate asked to hear some of her 'tribal music'. What did Adichie play her?", opts:["Traditional drumming","A Nigerian folk song","Mariah Carey","She refused"], truth:2,
+   rv:{hl:"Roommate expects drums, gets Mariah", p:"Adichie grew up listening to the same pop as everyone else. Her roommate's single story about Africa had no room for Mariah Carey."},
+   note:"Big laugh usually. Then: where did the roommate's story come from? Films, news, charity adverts."},
+ {t:"q", id:"e2-adi2", kind:"guess", h:"The roommate was amazed Adichie spoke such good English. What is Nigeria's official language?", opts:["Yoruba","Hausa","English","French"], truth:2,
+   rv:{hl:"Shock as Nigerian speaks Nigeria's official language", p:"English is Nigeria's official language. The roommate felt sorry for Adichie before she knew anything about her: pity was her single story."},
+   note:"Point out: the roommate meant well. Single stories don't need bad intentions."},
+ {t:"q", id:"e2-adi3", kind:"guess", h:"Which country makes the second-most films in the world each year?", opts:["USA","Nigeria","France","South Korea"], truth:1,
+   rv:{hl:"Nollywood out-films Hollywood", p:"Nigeria's film industry, Nollywood, is usually ranked second in the world by number of films made, behind India. Not the story most of us were told."},
+   note:"Ask: what's YOUR single story about a country you've never been to?"},
+ {t:"text", h:"So what was her point?", pts:["Show people as one thing, over and over, and that's what they become","A single story isn't always false. It's incomplete","Whoever tells the story has the power"], link:"Full talk: 'The Danger of a Single Story', Chimamanda Ngozi Adichie, TED (2009)", m:3,
+   note:"Three lines, then straight into the concept slide."},
  {t:"concepts", h:"Name it: stories and power", items:[
    {k:"Single story", d:"When one story about a person or group becomes the whole picture.", e:"'Students from that neighbourhood don't care about school.'"},
    {k:"Power of the storyteller", d:"Who tells the story decides which story gets told. The person with the microphone shapes how everyone else is seen.", e:"Adichie's roommate only knew Africa from what others had told her."}],
@@ -399,6 +430,7 @@ const EPS = [
    {k:"Fundamental attribution error", d:"When others mess up, we blame their character. When we mess up, we blame the situation.", e:"Kofi asleep = 'lazy'. You asleep = 'I was up late, it's different'."},
    {k:"Perspective-taking", d:"Deliberately imagining a situation from inside someone else's life before judging it.", e:"Asking 'what would make me fall asleep in every lecture?'"}],
    note:"This is the big concept of the day. Ask them to give an example from their own week."},
+ {t:"board", half:true, note:"Half-time table. Thirty seconds, then break."},
  {t:"timer", h:"Break", mins:15, brk:true, pts:["Back in 15 minutes","Talk to someone you've only ever had a single story about"], b:"I'm having a chip. Don't judge.", sec:"Break",
    note:"Timer on, foghorn at the end."},
  {t:"q", id:"e2-l1", kind:"vote", res:"lena", pre:"<b>Piece 1:</b> Lena never comes to the class's after-lecture drinks.", h:"Lena is probably…", opts:["Stuck-up","Antisocial","Shy","Has a reason we don't know"], sec:"Lena's story",
@@ -409,10 +441,12 @@ const EPS = [
    {k:"In-group / out-group", d:"We give 'our lot' the benefit of the doubt, and give 'them' the stereotype.", e:"The bar crowd thought Lena was stuck-up. Lena thought they didn't want her."},
    {k:"Inclusion by default", d:"The way things are 'normally' done often leaves people out without anyone deciding to.", e:"Nobody banned Lena. The bar just became the default."}],
    note:"Ask: what are the defaults in this class or programme that might leave someone out?"},
- {t:"q", id:"e2-char", kind:"vote", h:"Role swap: which character is your group playing?", opts:CHAR, b:"Do not mock. Do not stereotype. Do reflect.", sec:"Role swap",
-   note:"Number the groups 1 to 8 and give each a character, or let groups choose. One vote per group."},
- {t:"timer", h:"Role swap: rent a flat in Port Verity", mins:10, extra:"landlord", grp:"Groups of 4, one character per group", out:"A notes sheet: needs, barriers, how others see you, what helps. Photograph it.", pts:["As your character: what do you need?","What's tough? Who might judge you?","Who or what helps you succeed?","Draw a landlord card for extra pain"],
-   note:"Draw a landlord card every 2–3 minutes. Remind them: play the person, not the stereotype."},
+ {t:"text", h:"Role swap: how it works", sec:"Role swap", pts:["Your phone shows <b>your group</b>, <b>your character</b> and <b>your job</b>","For 10 minutes you ARE that character. Your task: find a flat in Port Verity","Answer 4 questions as them: <b>What do I need? What's hard? How do others see me? What helps?</b>","Jobs: <b>Reader</b> reads the card aloud · <b>Scribe</b> writes it down · <b>Landlord</b> draws landlord cards · <b>Reporter</b> reports back","Rules: play the person, not the stereotype. No accents. No impressions."], m:4,
+   note:"Go through it slowly. Then show the worked example on the next slide before making the groups."},
+ {t:"text", h:"Example: Amira, 20", pts:["<b>Who:</b> from Egypt, works two jobs, sends money home","<b>What I need:</b> a cheap room near the bakery, a landlord who accepts my income","<b>What's hard:</b> landlords want a Dutch guarantor; viewings clash with my shifts","<b>How others see me:</b> 'Just here for a year, won't look after the place'","<b>What helps:</b> the student housing office, a classmate who translates the contract"], m:3, dark:true,
+   note:"This is the level of detail you want. Then press Make random groups on the next slide."},
+ {t:"timer", h:"Role swap: rent a flat in Port Verity", mins:10, extra:"landlord", groups:4, roles:true, grp:"Random groups of 4: check your phone for your character and job", out:"A notes sheet: needs, barriers, how others see you, what helps. Photograph it.", pts:["As your character: what do you need?","What's tough? Who might judge you?","Who or what helps you succeed?","Draw a landlord card for extra pain"],
+   note:"Press Make random groups first: each phone shows the group, the character card and the job. Draw a landlord card every 2–3 minutes and read it out for the Landlords."},
  {t:"timer", h:"Role swap: report back", mins:6, grp:"Same groups", out:"60 seconds: one barrier and one thing that helped", pts:["One barrier your character hit","How did others see them?","What would have helped?"],
    note:"Write the 'what would have helped' answers on the board: they're the innovation link."},
  {t:"timer", h:"Who's the customer? Single story edition", mins:7, grp:"Groups of 3–4", out:"On paper: 1 single-story customer and 3 real people it would fail", pts:["Pick one: a gym, a banking app, a music festival, a supermarket","Write the single-story customer everyone imagines","Now write three real people it would fail","What would you change so it works for them?"], b:"Nobody ever designs for seagulls. Typical.", sec:"Single stories in business",
@@ -462,6 +496,7 @@ const EPS = [
    note:"Ask: which of these happened in YOUR jury just now? Usually conformity."},
  {t:"timer", h:"Debrief", mins:4, grp:"Whole class", out:"Nothing to hand in: notes for your portfolio", pts:["What did you assume early on?","When did empathy shift your thinking?","Did group pressure play a role?","Who spoke most? Who stayed quiet?"],
    note:"The last question is the gold one. Let the silence sit."},
+ {t:"board", half:true, note:"Half-time table. Thirty seconds, then break."},
  {t:"timer", h:"Break", mins:15, brk:true, pts:["Back in 15 minutes","Then: Case 2. Robots are involved."], b:"I've been called for jury service. I'm going to peck the defendant.", sec:"Break"},
  {t:"text", h:"Case 2: HireBot 3000", pts:["Port Verity Council is hiring 40 people","To save time, it bought an AI tool that reads every CV and picks the shortlist","It's called HireBot 3000. The council bought it from a man on the pier.","Should the council keep using it?"], dark:true, sec:"Case 2: HireBot 3000",
    note:"Same process as Case 1, but faster. Ask them to use FAIR in their heads as the evidence comes in."},
@@ -553,6 +588,22 @@ function Host(){
   let hands = store.get("hands",{});        // qid -> [counts] or wall list
   let handsMode = store.get("hm", !db);
   const players = {};                       // id -> {name, answers}
+  let groupsBy = store.get("groups", {});
+  const gkey = () => ep + ":" + (cur().h || si);
+  function makeGroups(s){
+    const ids = Object.keys(players).filter(id => players[id] && players[id].name);
+    if (ids.length < 2) { alertBox("Need at least 2 phones joined to make groups. No phones? Number off round the room instead."); return; }
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    const size = s.groups || 4, n = Math.max(1, Math.floor(ids.length / size));
+    const list = Array.from({length:n}, (_,k) => ({n:k+1, members:[]}));
+    ids.forEach((id, i) => list[i < n*size ? Math.floor(i/size) : (i - n*size) % n].members.push({id, name: String(players[id].name).slice(0,24)}));
+    if (s.roles) {
+      const chars = CHARS.map((_,i)=>i).sort(() => Math.random() - .5);
+      list.forEach((g, k) => { g.ch = chars[k % chars.length]; g.members.forEach((m, mi) => m.job = JOBS[Math.min(mi, JOBS.length-1)]); });
+    }
+    groupsBy[gkey()] = list; store.set("groups", groupsBy); render();
+  }
+  function alertBox(t){ $("#ovl").innerHTML = `<div class="ov" id="ovx"><div class="box"><p style="font-size:20px">${esc(t)}</p><button class="go" id="cx">OK</button></div></div>`; $("#cx").onclick = () => $("#ovl").innerHTML = ""; }
   let tmr = {left:0, total:0, run:false, id:null, key:null}, lcard = null;
   let liveOk = false, pushT = null;
 
@@ -575,7 +626,7 @@ function Host(){
     pushT = setTimeout(() => {
       const s = cur();
       set(ref(db, P("live")), { pin: hostPin, s: { ep, si, qid: s.t==="q" ? s.id : null, kind: s.t==="q" ? s.kind : s.t, phase: s.t==="q" ? (revealed.has(s.id) ? "reveal" : "open") : "idle",
-        title: (s.h || "").replace(/<[^>]+>/g,""), ts: Date.now() } }).catch(() => { liveOk = false; drawBar(); });
+        title: (s.h || "").replace(/<[^>]+>/g,""), groups: s.groups && groupsBy[gkey()] ? groupsBy[gkey()] : null, ts: Date.now() } }).catch(() => { liveOk = false; drawBar(); });
     }, 350);
   }
 
@@ -603,10 +654,10 @@ function Host(){
     else if (s.t==="text") h = `<div class="sl ${s.dark?"dark":""}">${s.kick?`<div class="kick">${s.kick}</div>`:""}<h2 class="hd" ${s.dark?'style="color:var(--sun)"':""}>${s.h}</h2><ul>${s.pts.map(p=>`<li>${p}</li>`).join("")}</ul>${s.link?`<p style="font-size:24px;margin-top:24px">${s.link}</p>`:""}${brian(s.b)}<div class="stripes"></div></div>`;
     else if (s.t==="quote") h = `<div class="sl" style="justify-content:center;background:var(--sun)"><div class="quote">“${s.q}”</div><div class="by">${s.by}</div>${brian("Fast and lazy. Like me with a chip.")}</div>`;
     else if (s.t==="q") h = qSlide(s);
-    else if (s.t==="timer") h = `<div class="sl ${s.brk?"dark":""}"><div class="cols"><div><h2 class="hd" ${s.brk?'style="color:var(--sun);font-size:110px"':""}>${s.h}</h2>${s.grp||s.out?`<div class="gp">${s.grp?`<span>Who: ${s.grp}</span>`:""}${s.out?`<span class="o">Output: ${s.out}</span>`:""}</div>`:""}<ul>${s.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
+    else if (s.t==="timer") h = `<div class="sl ${s.brk?"dark":""} ${s.groups && groupsBy[gkey()] ? "hasg" : ""}"><div class="cols"><div><h2 class="hd" ${s.brk?'style="color:var(--sun);font-size:110px"':""}>${s.h}</h2>${s.grp||s.out?`<div class="gp">${s.grp?`<span>Who: ${s.grp}</span>`:""}${s.out?`<span class="o">Output: ${s.out}</span>`:""}</div>`:""}<ul>${s.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
         ${s.extra==="phone"?`<div class="card" style="margin-top:26px;text-align:left;font-size:26px;box-shadow:10px 10px 0 var(--pink)"><b>Starting sentence</b> (teacher whispers to person 1):<br>${TELEPHONE}</div>`:""}
         ${s.extra==="landlord"?`<div style="margin-top:26px"><button class="go" id="draw" style="width:auto;font-size:26px;padding:14px 26px">Draw a landlord card</button><div id="lc" style="margin-top:20px"></div></div>`:""}</div>
-        ${timerBox()}</div>${brian(s.b)}<div class="stripes"></div></div>`;
+        ${timerBox()}</div>${s.groups ? groupsBox(s) : brian(s.b)}<div class="stripes"></div></div>`;
     else if (s.t==="bingo") h = `<div class="sl"><div style="display:flex;justify-content:space-between;align-items:flex-end"><h2 class="hd" style="margin:0 0 14px">Blind Spot Bingo</h2><span class="pill">Tap it on your phone · 2 minutes</span></div>
         <div class="bingo">${BINGO.map(b=>`<div>${b}</div>`).join("")}</div>
         <div class="meta">Mark everything you have <b>never</b> experienced. Your card shows your blind spots. No guilt. Just learning. Your card stays on your phone: screenshot it for your appendix.</div></div>`;
@@ -682,16 +733,19 @@ function Host(){
   }
   function boardSlide(s){
     const r = ranking();
-    if (!r.length) return `<div class="sl dark" style="justify-content:center"><h1 class="hd" style="color:var(--sun)">Leaderboard</h1><div class="sub">No phones, no leaderboard. Everyone's a winner.</div>${brian("I disagree. I'm the winner. I always win.",220)}<div class="stripes"></div></div>`;
+    const title = s.half ? "Half-time table" : s.final ? "Season final" : "Lesson champions";
+    if (!r.length) return `<div class="sl dark" style="justify-content:center"><h1 class="hd" style="color:var(--sun)">${title}</h1><div class="sub">No phones, no leaderboard. Everyone's a winner.</div>${brian("I disagree. I'm the winner. I always win.",220)}<div class="stripes"></div></div>`;
+    const top = r.slice(0,3), rest = r.slice(3, s.half ? 8 : 10);
+    const pod = [[top[1],2,"#cfd8e3",210],[top[0],1,"#ffd23f",280],[top[2],3,"#e3a878",170]].filter(x=>x[0]);
     let aw = "";
-    if (s.final) {
+    if (!s.half) {
       const wrong = r.map(p=>({p, v:Object.keys(p.a).filter(k=>Q[k]&&Q[k].kind==="guess"&&p.a[k].a!==Q[k].truth).reduce((t,k)=>t+(p.a[k].c||0),0)})).sort((a,b)=>b.v-a.v)[0];
       const flips = r.map(p=>({p, v:Object.keys(p.a).filter(k=>Q[k]&&Q[k].pair&&p.a[Q[k].pair]&&p.a[Q[k].pair].a!==p.a[k].a).length})).sort((a,b)=>b.v-a.v)[0];
-      aw = `<div>${wrong&&wrong.v?`<div class="award"><b>Most confidently wrong</b>${esc(wrong.p.name)}: bet ${wrong.v}% of confidence on wrong answers. Legend.</div>`:""}
-        ${flips&&flips.v?`<div class="award"><b>Biggest mind-changer</b>${esc(flips.p.name)}: updated ${flips.v} time${flips.v>1?"s":""}. Thinking, that.</div>`:""}
-        <div class="award"><b>Season champion</b>${esc(r[0].name)} with ${r[0].pts} points</div></div>`;
+      aw = `${wrong&&wrong.v?`<div class="award"><b>Most confidently wrong</b>${esc(wrong.p.name)}: bet ${wrong.v}% of confidence on wrong answers. Legend.</div>`:""}${flips&&flips.v?`<div class="award"><b>Biggest mind-changer</b>${esc(flips.p.name)}: updated ${flips.v} time${flips.v>1?"s":""}. Thinking, that.</div>`:""}`;
     }
-    return `<div class="sl dark"><h2 class="hd" style="color:var(--sun)">${s.final?"Season final":"Leaderboard"}</h2><div class="${aw?"cols":""}"><ol class="board">${r.slice(0,10).map(p=>`<li><b>${esc(p.name)}</b><span>${p.pts}</span></li>`).join("")}</ol>${aw}</div>${aw?"":brian("Points mean nothing. Chips mean everything.")}<div class="stripes"></div></div>`;
+    return `<div class="sl dark" style="padding-top:44px"><h2 class="hd" style="color:var(--sun);text-align:center;margin-bottom:6px">${title}</h2>
+      <div class="podium">${pod.map(([p,pl,c,hgt],k)=>`<div style="background:${c};min-height:${hgt}px;animation-delay:${(3-pl)*0.25}s"><i>${pl}</i><b>${esc(p.name)}</b><span>${p.pts} pts</span></div>`).join("")}</div>
+      <div class="cols" style="gap:40px"><ol class="board" start="4" style="counter-reset:r 3">${rest.map(p=>`<li><b>${esc(p.name)}</b><span>${p.pts}</span></li>`).join("")}</ol><div>${aw||brian(s.half?"Half-time. Plenty of time to overtake. Or to be overtaken by me.":"Points mean nothing. Chips mean everything.")}</div></div><div class="stripes"></div></div>`;
   }
   function swingSlide(s){
     const A = Q[s.a], B = Q[s.b], ta = tally(A), tb = tally(B);
@@ -703,6 +757,14 @@ function Host(){
       ${brian("Who spoke most? Who stayed quiet? Brian stayed quiet. Brian was eating.")}</div>`;
   }
 
+  function groupsBox(s){
+    const list = groupsBy[gkey()];
+    let h = `<div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="go" id="mkg" style="width:auto;margin:0;font-size:22px;padding:12px 22px">${list ? "Re-shuffle groups" : "Make random groups of " + (s.groups||4)}</button><span style="font-size:20px;color:var(--soft)">${Object.keys(players).length} phones joined</span></div>`;
+    if (!list) return h + `<p style="font-size:20px;color:var(--soft);margin:10px 0 0">No phones? Number off round the room: 1, 2, 3… and make groups of ${s.groups||4}.</p>`;
+    const grid = `<div class="ggrid">${list.map(g => `<div style="background:${GCOL[(g.n-1)%GCOL.length]}"><b>Group ${g.n}${g.ch!=null?` · ${esc(CHARS[g.ch].n.split(",")[0])}`:""}</b>${g.members.map(m => esc(m.name)).join(", ")}</div>`).join("")}</div>`;
+    if (s.extra || list.length > 12) return h.replace("</div>", `<button class="go alt" id="shg" style="width:auto;margin:0;font-size:20px;padding:12px 20px">Show all groups</button></div>`) + `<template id="gtpl">${grid}</template>`;
+    return h + grid;
+  }
   function timerBox(){ return `<div style="display:flex;flex-direction:column;justify-content:center"><div class="timer" id="tm"></div><div class="tbar"><i id="tb"></i></div>
         <div style="display:flex;gap:12px"><button class="go" id="ts" style="font-size:26px">Start</button><button class="go alt" id="tr" style="font-size:26px">Reset</button></div>
         <div class="meta">Press <kbd>T</kbd> to start or pause</div></div>`; }
@@ -712,6 +774,8 @@ function Host(){
     if (s.mins) {
       if (tmr.key !== ep+si) { clearInterval(tmr.id); tmr = {left:s.mins*60, total:s.mins*60, run:false, id:null, key:ep+si}; }
       drawT(); $("#ts").onclick = toggleT; $("#tr").onclick = () => { clearInterval(tmr.id); tmr.run=false; tmr.left=tmr.total; drawT(); };
+      if ($("#mkg")) $("#mkg").onclick = () => makeGroups(s);
+      if ($("#shg")) $("#shg").onclick = () => { $("#ovl").innerHTML = `<div class="ov" id="ovx" style="align-items:flex-start"><div class="box" style="max-width:1400px"><h2 class="hd" style="font-size:44px;margin:0">The groups</h2>${$("#gtpl").innerHTML}<button class="go" id="cx" style="max-width:300px">Close</button></div></div>`; $("#cx").onclick = () => $("#ovl").innerHTML = ""; $("#ovx").onclick = e => { if (e.target.id==="ovx") $("#ovl").innerHTML = ""; }; };
       if ($("#draw")) $("#draw").onclick = () => { let c; do { c = LANDLORD[Math.floor(Math.random()*LANDLORD.length)]; } while (c===lcard && LANDLORD.length>1); lcard=c; $("#lc").innerHTML = `<div class="lcard">${c}</div>`; };
     }
   }
@@ -829,6 +893,8 @@ function Play(){
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 
   if (room) store.set("room", room);
+  let allP = null;
+  if (db && room) onValue(ref(db, P("players")), s => { allP = s.val() || {}; drawPts(); }, () => {});
   if (db && room) {
     const t = setTimeout(()=>{ if (!live) draw(); }, 10000);
     onValue(ref(db, P("live/s")), s => { clearTimeout(t); const v = s.val(); live = v && (Date.now() - (Number(v.ts)||0) < 4*3600e3) ? v : null; draw(); }, () => { clearTimeout(t); live = null; draw(); });
@@ -847,9 +913,14 @@ function Play(){
     const list = QLIST(follow.ep); const i = Math.min(follow.i, list.length-1);
     return {q: list[i], rev: seen.has(list[i].id), list, i};
   }
+  function drawPts(){
+    let rk = "";
+    if (allP && name) { const mine = total(ans); const scores = Object.entries(allP).filter(([id]) => id !== pid).map(([,p]) => total(p && p.answers || {})); const pos = scores.filter(x => x > mine).length + 1; rk = ` · ${pos}${["th","st","nd","rd"][(pos%100>10&&pos%100<14)?0:(pos%10<4?pos%10:0)]} of ${scores.length+1}`; }
+    const el = $("#pts"); if (el) el.textContent = name ? `${name.slice(0,18)} · ${total(ans)} pts${rk}` : "No name yet";
+  }
   function draw(){
     document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t===tab));
-    $("#pts").textContent = name ? `${name.slice(0,18)} · ${total(ans)} pts` : "No name yet";
+    drawPts();
     const pb = $("#pb");
     if (!name) {
       pb.innerHTML = `<h3 class="hd">Welcome to Port Verity</h3><p>Pick a name for the leaderboard. Silly is encouraged. Your real name is not needed.</p>
@@ -870,7 +941,15 @@ function Play(){
       h += `<div class="nav"><select id="eps">${EPS.map(e=>`<option value="${e.id}" ${e.id===follow.ep?"selected":""}>${e.name}</option>`).join("")}</select></div>
         <div class="nav"><button id="pv" aria-label="Previous question">◀</button><select id="qs">${list.map((q,i)=>`<option value="${i}" ${i===c.i?"selected":""}>Q${i+1}: ${q.h.replace(/<[^>]+>/g,"").slice(0,40)}</option>`).join("")}</select><button id="nx" aria-label="Next question">▶</button></div>`;
     }
-    if (c.idle) {
+    const myG = c.idle && Array.isArray(c.idle.groups) ? c.idle.groups.find(g => Array.isArray(g.members) && g.members.some(m => m && m.id === pid)) : null;
+    if (myG) {
+      const me = myG.members.find(m => m.id === pid), col = GCOL[(Number(myG.n)-1) % GCOL.length] || "#1b2733", ch = myG.ch != null ? CHARS[Number(myG.ch)] : null;
+      h += `<div style="background:${col};color:#fff;border-radius:22px;padding:22px 18px;text-align:center;margin-top:6px"><div style="font-weight:700;opacity:.9">You're in</div><div class="hd" style="font-size:64px;line-height:1">Group ${esc(myG.n)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${myG.members.map(m => `<span style="background:rgba(255,255,255,${m.id===pid?".45":".2"});border-radius:999px;padding:4px 12px;font-weight:700">${m.id===pid?"You":esc(m.name)}</span>`).join("")}</div>
+        <p style="margin:12px 0 0">Hold your phone up and find your group by colour.</p></div>`;
+      if (me && me.job) h += `<div class="res"><b>Your job: ${esc(me.job)}</b><br><small>${{Reader:"Read the character card out loud to your group.",Scribe:"Write down the answers to the 4 questions.",Landlord:"Read out the landlord cards from the big screen. Make it hard for them.",Reporter:"Report back to the class at the end: one barrier, one thing that helped.","Co-scribe":"Help the Scribe and keep everyone in character."}[me.job]||""}</small></div>`;
+      if (ch) h += `<div class="res" style="border-color:var(--pink)"><div class="hl" style="color:var(--pink)">Your character: ${esc(ch.n)}</div><p style="margin:6px 0 0">${esc(ch.c)}</p><p style="margin:8px 0 0"><small>Answer as them: What do I need? What's hard? How do others see me? What helps?</small></p></div>`;
+    } else if (c.idle) {
       h += `<div class="wait">${gull(170)}<h3 class="hd">Eyes up front</h3><p>On screen: <b>${esc(c.idle.title||"something good")}</b></p><p>${c.idle.kind==="bingo"?`It's bingo time. <button class="go" id="gob">Open my bingo card</button>`:c.idle.kind==="timer"?"Talk to actual humans. Phones down. Ish.":"Brian is watching. Brian is always watching."}</p></div>`;
     } else h += qView(c.q, c.rev);
     pb.innerHTML = h;
