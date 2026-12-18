@@ -96,6 +96,7 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .ecard .qr img,.ecard .qr canvas{width:150px!important;height:150px!important}
 body.xmas{--sea:#0b4d36;--sea2:#11613f;--pink:#c8102e;--sun:#ffd23f}
 body.xmas .top,body.xmas .hbar{background-image:radial-gradient(circle at 10% 30%,rgba(255,255,255,.25) 2px,transparent 3px),radial-gradient(circle at 60% 70%,rgba(255,255,255,.2) 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.25) 1.5px,transparent 2.5px);background-size:120px 60px,90px 50px,70px 40px}
+.onecard .card6{grid-template-columns:1fr}.onecard .ecard{height:auto;min-height:250mm;justify-content:center;align-items:center;text-align:center;border:none;page-break-after:always;break-after:page}.onecard .ecard .w{font-size:130px}.onecard .ecard .qr img,.onecard .ecard .qr canvas{width:300px!important;height:300px!important}.onecard .ecard p{font-size:26px!important}
 @media print{body{background:#fff}.noprint{display:none!important}.ecard{border:1px dashed #999}#host{background:#fff}}
 .ov{position:fixed;inset:0;background:rgba(13,43,69,.94);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
 .ov .box{background:var(--paper);border-radius:22px;padding:28px;max-width:560px;width:100%}
@@ -542,10 +543,14 @@ function Host(pin){
 
 /* =================================== PRINTABLE CARDS =================================== */
 function Cards(){
+  const one = params.get("one") === "1", only = params.get("f");
+  const list = FRIS.filter(f => !only || f.id === only);
+  if (one) document.body.classList.add("onecard");
   $("#app").innerHTML = `<div id="host" style="background:#fff"><div class="hbar noprint"><span class="hd">Evidence cards to print</span><span class="sp"></span><button id="pr">Print</button></div>
     <div class="hmain"><div class="noprint info">Print on A4 (4 cards per page), cut along the dashed lines and hide each Friday's four cards around the building before the session. Good spots: the canteen, the library, near the lifts, by the main entrance. Cards work for every class and every year.</div>
-    ${FRIS.map(f => `<h2 class="hd noprint" style="font-size:30px;margin-top:20px">${esc(f.name)}</h2><div class="card6">${f.cards.map(c => `<div class="ecard"><div style="font-weight:700;color:var(--soft)">PORT VERITY BIAS BUREAU · ${esc(f.name)}</div><div class="hd" style="font-size:34px">Evidence card found!</div><div class="w">${esc(c.w)}</div><p style="font-size:18px">Open <b>Evidence cards</b> on your team phone and type this code word, or scan the QR code.</p><div class="qr" data-code="${esc(c.w)}"></div><p style="font-size:14px;color:var(--soft);margin-top:auto">Leave this card where you found it for the next team.</p></div>`).join("")}</div>`).join("")}</div></div>`;
-  document.querySelectorAll(".qr").forEach(q => { if (window.QRCode) try { new QRCode(q, {text: `${SITE}?code=${q.dataset.code}`, width: 150, height: 150}); } catch(e){} });
+    <div class="noprint info">${one ? "One card per A4 page: no cutting. Just print and stick each page up somewhere." : `Don't want to cut? <a href="${SITE}?one=1${only?"&f="+only:""}#cards">Print one card per A4 page instead</a>.`} ${FRIS.map(f => `<a href="${SITE}?${one?"one=1&":""}f=${f.id}#cards">${esc(f.name.split(" · ")[0])}</a>`).join(" · ")} · <a href="${SITE}${one?"?one=1":""}#cards">All</a></div>
+    ${list.map(f => `<h2 class="hd noprint" style="font-size:30px;margin-top:20px">${esc(f.name)}</h2><div class="card6">${f.cards.map(c => `<div class="ecard"><div style="font-weight:700;color:var(--soft)">PORT VERITY BIAS BUREAU · ${esc(f.name)}</div><div class="hd" style="font-size:34px">Evidence card found!</div><div class="w">${esc(c.w)}</div><p style="font-size:18px">Open <b>Evidence cards</b> on your team phone and type this code word, or scan the QR code.</p><div class="qr" data-code="${esc(c.w)}"></div><p style="font-size:14px;color:var(--soft);margin-top:auto">Leave this card where you found it for the next team.</p></div>`).join("")}</div>`).join("")}</div></div>`;
+  document.querySelectorAll(".qr").forEach(q => { if (window.QRCode) try { new QRCode(q, {text: `${SITE}?code=${q.dataset.code}`, width: one ? 300 : 150, height: one ? 300 : 150}); } catch(e){} });
   $("#pr").onclick = () => window.print();
 }
 }
