@@ -522,6 +522,67 @@ const EPS = [
  {t:"remember", h:"3 things to remember", pts:["Intent matters. Impact matters more.","Use FAIR: Facts, Assumptions, Impact, Reason","Changing your mind is thinking, not weakness"], sec:"Wrap-up"},
  {t:"board", final:true, note:"Season final. Hand out the awards with ceremony."},
  {t:"end", L:3, next:"Your Reflective Portfolio · Milestone 2, week 20", pts:["Screenshot your Judgement Receipt: it covers all three lessons","Use all three lessons in your LO6 reflection","Thank you for thinking"], note:"End of the series. Remind them of the deadline and where the portfolio template is."}
+]},
+{ id:"e4", name:"Christmas Special · The Great Port Verity Christmas Quiz", slides:[
+ {t:"cover", L:4, Lname:"🎄 Xmas", h:"The Great Port Verity Christmas Quiz", sub:"Silly questions, serious brains. Every answer goes on your Judgement Receipt for the portfolio.",
+   note:"Put this up as they arrive. Phones out, press J for the QR code."},
+ {t:"title", kick:"The Verdict · Christmas Special", h:"The Christmas Quiz", sub:"Brian has had three mince pies and a sherry. He is the quizmaster. God help us.", b:"I'm not drunk. I'm festive.", sec:"Welcome",
+   note:"Ten people is perfect: everyone's answer shows up on the screen, so make them explain it."},
+ {t:"text", h:"How to play", pts:["Scan the code and pick a silly Christmas name","Answer on your phone, then <b>bet your confidence</b>","Right? You win your bet. Wrong? You lose it. Overconfidence costs points","Every question hides a bias from our lessons. Spot it and it goes in your portfolio","Your <b>Judgement Receipt</b> keeps everything. Screenshot it at the end"], b:"Bet big. Lose big. That's Christmas.",
+   note:"Explain the confidence bet: it's what makes the receipt useful, because it shows how sure they were of an assumption."},
+ {t:"q", id:"e4-japan", kind:"guess", h:"In Japan, lots of families eat this for Christmas dinner. What is it?", opts:["Roast turkey","KFC","Sushi","Christmas pudding"], truth:1, sec:"Round 1 · Christmas around the world",
+   rv:{hl:"Colonel Sanders sleighs Japan", p:"A 1970s advert, 'Kentucky for Christmas', stuck. Families order their bucket weeks in advance. Your 'normal' Christmas dinner is just one story."},
+   note:"Ask: what did you assume Christmas dinner 'is'? Where did that picture come from?"},
+ {t:"q", id:"e4-tree", kind:"guess", h:"Where did the Christmas tree tradition start?", opts:["England","Germany","The USA","Lapland"], truth:1,
+   rv:{hl:"Tree turns out to be German", p:"It started in Germany. Queen Victoria's German husband, Prince Albert, made it popular in Britain. Lots of 'traditional British' Christmas is imported."},
+   note:"Link: what feels 'ours' often came from somewhere else. In-group stories rewrite where things came from."},
+ {t:"q", id:"e4-caganer", kind:"guess", h:"In Catalonia, the nativity scene often includes one extra figure. Who?", opts:["A dancing donkey","A man doing a poo","A tax inspector","A seagull"], truth:1,
+   rv:{hl:"Nativity scene: someone forgot the toilet", p:"The Caganer: a little man with his trousers down, hidden in the scene. A centuries-old tradition, and he brings good luck. Totally normal. If you're from Catalonia."},
+   note:"Ask: why did the right answer feel 'wrong'? Because 'normal' is decided by where you grew up."},
+ {t:"q", id:"e4-norway", kind:"guess", h:"On Christmas Eve in Norway, people traditionally hide…", opts:["The presents","Their brooms","The dog","The last mince pie"], truth:1,
+   rv:{hl:"Witches grounded across Norway", p:"Old folklore says witches and spirits come out on Christmas Eve looking for brooms to fly on. So you hide them."},
+   note:"Quick one. Keep the energy up."},
+ {t:"q", id:"e4-nl", kind:"guess", h:"In the Netherlands, the big present night is traditionally…", opts:["24 December","25 December","5 December","6 January"], truth:2,
+   rv:{hl:"Dutch kids get presents early, smugly", p:"Pakjesavond, Sinterklaas evening, is 5 December. Many families now do both. Two Christmases: the dream."},
+   note:"Ask who knew this. Usually the Dutch students: knowledge depends on your in-group. Who knew it, and who just guessed 25?"},
+ {t:"board", half:true, note:"Half-time table. Thirty seconds of glory, then Round 2."},
+ {t:"q", id:"e4-santa", kind:"guess", h:"True or false: Coca-Cola invented Santa's red suit.", opts:["True","False"], truth:1, sec:"Round 2 · Myths and assumptions",
+   rv:{hl:"Fizzy drink did NOT invent Santa", p:"Santa was already in red decades before Coca-Cola's famous 1930s adverts. The ads made the look famous. Hear a myth often enough and it feels true: that's the illusory truth effect."},
+   note:"Name the concept: illusory truth effect. Ask for another 'fact' they believe just because they've heard it a lot."},
+ {t:"q", id:"e4-reindeer", kind:"guess", h:"Santa's reindeer still have their antlers at Christmas. So they are most likely…", opts:["All male","Probably female","Half and half","Rudolph is the only male"], truth:1,
+   rv:{hl:"Rudolph: she/her?", p:"Male reindeer drop their antlers in early winter. Females keep theirs until spring. So a reindeer with antlers at Christmas is very likely female. Every song says 'he'."},
+   note:"Big one for the portfolio: default assumptions about gender. Ask why we all said 'he'. Link to the single story."},
+ {t:"q", id:"e4-margaret", kind:"guess", h:"Margaret is 74. What's top of her Christmas list?", opts:["Fluffy slippers","A knitting book","A new graphics card","Bath salts"], truth:2,
+   rv:{hl:"Gran overclocks Christmas", p:"Margaret builds gaming PCs and hacks banks for a living (ethically, she says). The slippers are going straight back."},
+   note:"Callback to Lesson 1. Ask: which clue did your brain grab? (Age, every time.)"},
+ {t:"q", id:"e4-gerald", kind:"guess", h:"Gerald, 78, has a Christmas tradition. What is it?", opts:["Midnight mass","Queen's speech with a sherry","A techno set on the pier at 4am","Writing to the council about fairy lights"], truth:2,
+   rv:{hl:"Pier rave: Gerald drops festive bangers", p:"Every Christmas morning since 1987. The Queen's speech is on in the background, muted."},
+   note:"Ask anyone who got it right: was it knowledge, or did you just know the game by now? (That's learning from experience. Good.)"},
+ {t:"q", id:"e4-n1", kind:"vote", h:"Number 12 on Gerald's street has no Christmas decorations. They're probably…", opts:["A Scrooge","Lazy","Not bothered about Christmas","Have a reason we don't know"], sec:"Round 3 · The house with no lights",
+   pre:"<b>Clue 1:</b> Every house on the street has lights. Except number 12.", note:"Snap vote. Don't discuss yet."},
+ {t:"q", id:"e4-n2", kind:"vote", pair:"e4-n1", h:"Number 12 is probably…", opts:["A Scrooge","Lazy","Not bothered about Christmas","Have a reason we don't know"],
+   pre:"<b>Clue 2:</b> The person at number 12 is a nurse. They're working double shifts on the 24th, 25th and 26th.", note:"Who changed their mind? Praise it: +3 points for changing."},
+ {t:"q", id:"e4-n3", kind:"vote", pair:"e4-n2", h:"Number 12 is probably…", opts:["A Scrooge","Lazy","Not bothered about Christmas","Have a reason we don't know"],
+   pre:"<b>Clue 3:</b> In November, number 12 was covered in lights for Diwali. The street group chat complained they were 'too early for Christmas'.", note:"Turn it round: who had the single story here? The street. Link to attribution error and the single story."},
+ {t:"q", id:"e4-w", kind:"wall", h:"Finish the sentence: a 'normal' Christmas is…", b:"One line. Be honest. Then we look at who's missing.",
+   note:"Read a few out. Ask: whose Christmas isn't on this wall? Working, alone, another religion, no money, grieving, another country."},
+ {t:"concepts", h:"Name it: what the quiz was really testing", sec:"Name it", items:[
+   {k:"Single story", d:"One version of something told so often it feels like the only one.", e:"Turkey, tree, big family: one Christmas. Japan is ordering KFC."},
+   {k:"Illusory truth effect", d:"Hear something often enough and it starts to feel true.", e:"'Coca-Cola invented Santa's red suit.' It didn't."},
+   {k:"Default assumption", d:"Filling a gap with the 'standard' option without noticing you did it.", e:"Rudolph is 'he'. Rudolph is probably a she."}],
+   note:"Ask each person which one caught them out. That's their portfolio example."},
+ {t:"concepts", h:"Name it: and the people ones", items:[
+   {k:"Stereotype", d:"A fixed idea about a whole group, applied to one person.", e:"Margaret, 74, wants slippers. Margaret wants a graphics card."},
+   {k:"Attribution error", d:"Blaming someone's character when the situation explains it.", e:"Number 12 isn't lazy. Number 12 is on a ward."},
+   {k:"In-group knowledge", d:"What's obvious inside your group is invisible outside it.", e:"Sinterklaas on 5 December: obvious to some of you, news to others."}],
+   note:"Check the receipts: who bet big on a stereotype? Not to shame them: that's the best evidence."},
+ {t:"ex", L:4, sec:"Portfolio writing", weak:"We did a Christmas quiz. It was fun and I learned that Christmas is different in other countries.", wtags:["Only describes what happened","No assumption of your own","Nothing changed","No evidence"],
+   strong:"I bet 80% that Santa's reindeer were male, because every song calls Rudolph 'he'. Male reindeer lose their antlers in early winter, so they're probably female. That was a default assumption: I filled the gap with 'male' without noticing. Next time I picture 'a manager' or 'an engineer', I'll check who I imagined. (Receipt in appendix A.)", stags:["Your own assumption","What challenged it","Names a concept","What you'll do next time","Evidence"],
+   note:"Read both. Point at the confidence %: the receipt gives them their own numbers as evidence."},
+ {t:"reflect", h:"Portfolio writing time", mins:10, pts:["<b>What did I do?</b> One quiz answer where I was confidently wrong (check your receipt)","<b>What did I learn?</b> Name it: single story, illusory truth, default assumption, stereotype…","<b>What will I do next time?</b> One specific thing","Screenshot your <b>Judgement Receipt</b> for the appendix"],
+   note:"Walk round. Anyone writing 'it was fun' gets pointed at the strong example."},
+ {t:"board", final:true, sec:"Awards", note:"Christmas awards with full ceremony. Most confidently wrong gets the biggest cheer."},
+ {t:"end", L:4, Lname:"Christmas Special", next:"Your Reflective Portfolio · Milestone 2, week 20", pts:["Screenshot your Judgement Receipt","Use one quiz answer as evidence in your LO6 reflection","Merry Christmas. Eat a sprout."], brian:"Merry Christmas. I'm having your chips."}
 ]}];
 const Q = {}; EPS.forEach(e => e.slides.forEach(s => { if (s.t==="q") { s.ep = e.id; Q[s.id] = s; } }));
 const MINS = s => s.m ?? (s.mins ? s.mins + (s.t==="timer" && !s.brk ? 2 : 0) : ({title:2,text:3,quote:2,q:3,bingo:4,board:3,swing:4,innov:4,cover:2,concepts:4,tool:4,ex:3,remember:2,end:1}[s.t] ?? 3)) + (s.t==="q" && s.kind==="wall" ? 1 : 0);
@@ -665,12 +726,12 @@ function Host(){
         <div class="meta" style="color:var(--ink)">Write it now. Future you is lazy. Brian has met him.</div></div>${timerBox()}</div></div>`;
     else if (s.t==="board") h = boardSlide(s);
     else if (s.t==="swing") h = swingSlide(s);
-    else if (s.t==="cover") { const a = agenda(ep); h = `<div class="sl dark"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px"><div><div class="hd" style="font-size:150px;color:var(--sun);line-height:.9">Lesson ${s.L}</div><div class="hd" style="font-size:64px;margin-top:10px">${s.h}</div></div>${gull(200)}</div>
+    else if (s.t==="cover") { const a = agenda(ep); h = `<div class="sl dark"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px"><div><div class="hd" style="font-size:150px;color:var(--sun);line-height:.9">${s.Lname||"Lesson "+s.L}</div><div class="hd" style="font-size:64px;margin-top:10px">${s.h}</div></div>${gull(200)}</div>
         <div class="sub" style="margin:6px 0 18px;font-size:26px">${s.sub}</div>
         <ul class="agenda">${a.out.map(x=>`<li><b>${hm(x.at)}</b><span>${x.sec}</span></li>`).join("")}<li><b>${hm(a.total)}</b><span>Done</span></li></ul><div class="stripes"></div></div>`; }
-    else if (s.t==="end") h = `<div class="sl" style="background:var(--pink);color:#fff;justify-content:center"><div class="hd" style="font-size:150px;line-height:.95">End of<br>Lesson ${s.L}</div>
+    else if (s.t==="end") h = `<div class="sl" style="background:var(--pink);color:#fff;justify-content:center"><div class="hd" style="font-size:150px;line-height:.95">End of<br>${s.Lname?"the "+s.Lname:"Lesson "+s.L}</div>
         <ul style="margin-top:30px;font-size:34px">${s.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
-        <div class="pill" style="margin-top:30px;font-size:28px;width:fit-content">Next: ${s.next}</div>${brian(s.L===3?"That's a wrap. Somebody owes me chips.":"Same time next week. Bring chips.",200)}</div>`;
+        <div class="pill" style="margin-top:30px;font-size:28px;width:fit-content">Next: ${s.next}</div>${brian(s.brian?s.brian:s.L===3?"That's a wrap. Somebody owes me chips.":"Same time next week. Bring chips.",200)}</div>`;
     else if (s.t==="concepts") h = `<div class="sl"><h2 class="hd">${s.h}</h2><div class="cgrid">${s.items.map(c=>`<div class="ccard"><div class="k">${c.k}</div><div class="d">${c.d}</div><div class="e">${c.e}</div></div>`).join("")}</div></div>`;
     else if (s.t==="tool") h = `<div class="sl"><h2 class="hd">The FAIR check: making a decision you can explain</h2><div class="fair">
         <div><b>F</b><i>Facts</i><span>What do we actually know? Only things you could prove.</span></div>
@@ -844,7 +905,7 @@ function Host(){
     else if (k==="r") reveal(); else if (k==="t") toggleT(); else if (k==="j") showJoin(); else if (k==="f") fs(); else if (k==="?") showKeys();
     else if (k==="h") { handsMode = !handsMode; render(); }
     else if (k==="n") toggleNotes();
-    else if (["1","2","3"].includes(k)) { ep = EPS[+k-1].id; si = 0; render(); }
+    else if (["1","2","3","4"].includes(k) && EPS[+k-1]) { ep = EPS[+k-1].id; si = 0; render(); }
   });
   let idle; document.addEventListener("mousemove", () => { $("#bar").classList.remove("hide"); clearTimeout(idle); idle = setTimeout(()=>$("#bar")?.classList.add("hide"), 3500); });
   const fit = () => { const W = innerWidth, H = innerHeight, sc = Math.min(W/1600, H/900); const st = $("#stage"); st.style.transform = `scale(${sc})`; st.style.left = (W-1600*sc)/2+"px"; st.style.top = (H-900*sc)/2+"px"; };
